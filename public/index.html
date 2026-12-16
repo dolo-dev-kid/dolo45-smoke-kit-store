@@ -346,5 +346,5 @@ async function loadPayLinks(){
 }
 load();renderCart();loadPayLinks();
 </script>
-<script>fetch('/api/blessed-touch').then(r=>r.json()).then(d=>{if(d.reviewUrl)document.getElementById('bt-review').innerHTML='<a class="shopbtn" target="_blank" rel="noopener" href="'+d.reviewUrl.replace(/"/g,'&quot;')+'">⭐ GOOGLE REVIEW — BLESSED TOUCH</a>';}).catch(()=>{});</script></body>
+<script>fetch('/api/blessed-touch').then(r=>r.json()).then(d=>{if(d.reviewUrl)document.getElementById('bt-review').innerHTML='<a class="shopbtn" target="_blank" rel="noopener" href="'+d.reviewUrl.replace(/"/g,'&quot;')+'">⭐ GOOGLE REVIEW — BLESSED TOUCH</a>';}).catch(()=>{});</script><script>if(!sessionStorage.getItem('visited')){sessionStorage.setItem('visited','1');fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname,referrer:document.referrer||'direct'})}).catch(()=>{});}</script></body>
 </html>
