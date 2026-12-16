@@ -36,6 +36,18 @@ const SEED = [
   { id: 'll-high-top-shoes', name: 'LL High-Top Shoes', price: 100, tag: 'Legendary Legacy Shoes', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'LL high-top shoes — Legendary Legacy family footwear, our brand only. US sizes 5-14. Order request through the cart.', image: '/img/ll-dog.svg' },
   { id: 'trippe-low-top-shoes', name: 'Trippe Brand Low-Top Shoes', price: 80, tag: 'The Trippe Brand Shoes', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand low-top shoes — Legendary Legacy family footwear, our brand only. US sizes 5-14. Order request through the cart.', image: '/img/ll-dog.svg' },
   { id: 'trippe-high-top-shoes', name: 'Trippe Brand High-Top Shoes', price: 100, tag: 'The Trippe Brand Shoes', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand high-top shoes — Legendary Legacy family footwear, our brand only. US sizes 5-14. Order request through the cart.', image: '/img/ll-dog.svg' },
+  { id: 'fso-work-boots', name: 'FSO Work Boots', price: 125, tag: 'FSO Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'FSO rugged work-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'fso-classic-boots', name: 'FSO Classic Boots', price: 125, tag: 'FSO Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'FSO classic boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'fso-duck-boots', name: 'FSO Duck Boots', price: 125, tag: 'FSO Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'FSO waterproof duck-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'rno-work-boots', name: 'RNO Work Boots', price: 125, tag: 'RNO Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'RNO rugged work-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'rno-classic-boots', name: 'RNO Classic Boots', price: 125, tag: 'RNO Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'RNO classic boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'rno-duck-boots', name: 'RNO Duck Boots', price: 125, tag: 'RNO Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'RNO waterproof duck-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'll-work-boots', name: 'LL Work Boots', price: 125, tag: 'LL Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'LL rugged work-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'll-classic-boots', name: 'LL Classic Boots', price: 125, tag: 'LL Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'LL classic boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'll-duck-boots', name: 'LL Duck Boots', price: 125, tag: 'LL Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'LL waterproof duck-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'trippe-work-boots', name: 'Trippe Brand Work Boots', price: 125, tag: 'Trippe Brand Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand rugged work-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'trippe-classic-boots', name: 'Trippe Brand Classic Boots', price: 125, tag: 'Trippe Brand Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand classic boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'trippe-duck-boots', name: 'Trippe Brand Duck Boots', price: 125, tag: 'Trippe Brand Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand waterproof duck-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
   { id: 'full-kit', name: 'The Full Trippe World Kit', price: 50, tag: 'Full Kit — Best Value', desc: 'The whole handmade resin kit: rolling tray, grinder, tobacco bottle and leaf ashtray together. Made to order in Pittsburgh. Save $10 vs buying separately.', image: '/img/photo/full-kit.jpg', bundle: true },
 ];
 
@@ -175,6 +187,7 @@ app.get('/img/product/:id.jpg', async (req, res) => {
 const DEFAULT_PAYMENT_LINKS = [
   { label: 'Pay with Chime', value: '$NHOLIFE' },
   { label: 'Pay with Venmo', value: 'https://venmo.com/u/Wesley-Robinson-110' },
+  { label: 'Pay with OnePay', value: '@thetrippebrand' },
 ];
 let memPaymentLinks = DEFAULT_PAYMENT_LINKS.map((l) => ({ ...l }));
 
@@ -187,7 +200,7 @@ async function getPaymentLinks() {
       { _id: 'paymentLinks' }, { $set: { links: DEFAULT_PAYMENT_LINKS } }, { upsert: true });
     return DEFAULT_PAYMENT_LINKS;
   }
-  return doc.links;
+  const links=doc.links; for(const d of DEFAULT_PAYMENT_LINKS) if(!links.some(l=>l.label===d.label)) links.push(d); return links;
 }
 
 async function savePaymentLinks(links) {
