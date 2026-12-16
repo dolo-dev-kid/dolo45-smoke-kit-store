@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '';
+const BLESSED_TOUCH_PIN = process.env.BLESSED_TOUCH_PIN || '';
 
 const smallJson = express.json({ limit: '64kb' });
 app.use((req, res, next) => (/\/photo$/.test(req.path) ? next() : smallJson(req, res, next)));
@@ -332,11 +333,57 @@ app.put('/api/admin/products/:id', requireAdmin, async (req, res) => {
   res.json({ product: updated });
 });
 
+
+// --- Blessed Touch Detailing (Polo admin; Wesley admin PIN also works) ---
+const DEFAULT_BT = {
+  name: 'Blessed Touch Detail L.L.C', address: '20 Curtin Ave, Pittsburgh, PA',
+  listingUrl: 'https://meta.ai?place_id=851662517677705', reviewUrl: '',
+  hours: 'Monday: 10:00 AM – 8:30 PM\nTuesday: 10:00 AM – 8:30 PM\nWednesday: 10:00 AM – 9:30 PM\nThursday: 10:00 AM – 8:30 PM\nFriday: 9:00 AM – 8:30 PM\nSaturday: 11:30 AM – 7:00 PM',
+  photos: [],
+  packages: [
+    { id:'car-wash', name:'Regular Car Wash', price:100, desc:'Car wash package.' },
+    { id:'car-full', name:'Car Full In-and-Out', price:175, desc:'Full inside-and-out package for cars.' },
+    { id:'suv-wash', name:'SUV Regular Wash', price:150, desc:'Regular wash for SUVs.' },
+    { id:'suv-full', name:'SUV Full In-and-Out', price:250, desc:'Full inside-and-out package for SUVs.' },
+  ]};
+let memBT = JSON.parse(JSON.stringify(DEFAULT_BT));
+async function getBT(){ const d=await getDb().catch(()=>null); if(!d) return memBT;
+  const doc=await d.collection('settings').findOne({_id:'blessedTouch'});
+  if(!doc||!doc.data){ await d.collection('settings').updateOne({_id:'blessedTouch'},{$set:{data:DEFAULT_BT}},{upsert:true}); return DEFAULT_BT; }
+  return {...DEFAULT_BT,...doc.data}; }
+async function saveBT(data){ const d=await getDb().catch(()=>null); if(!d){memBT=data;return data;}
+  await d.collection('settings').updateOne({_id:'blessedTouch'},{$set:{data}},{upsert:true}); return data; }
+const poloSessions=new Set();
+function requirePolo(req,res,next){ const t=(req.headers.authorization||'').replace('Bearer ','');
+  if(!poloSessions.has(t)&&!sessions.has(t)) return res.status(401).json({error:'unauthorized'}); next(); }
+app.get('/api/blessed-touch', async(req,res)=>{ try{res.json(await getBT());}catch(e){res.json(DEFAULT_BT);} });
+app.post('/api/blessed-touch/admin/login',(req,res)=>{ const pin=String(req.body.pin||'');
+  if((!BLESSED_TOUCH_PIN||pin!==BLESSED_TOUCH_PIN)&&(!ADMIN_PIN||pin!==ADMIN_PIN))
+    return res.status(401).json({error:'wrong PIN'});
+  const token=crypto.randomBytes(24).toString('hex'); poloSessions.add(token); res.json({token}); });
+app.put('/api/blessed-touch/admin', requirePolo, async(req,res)=>{
+  const b=req.body||{}; const cur=await getBT();
+  const cleanUrl=u=>{u=String(u||'').trim().slice(0,500); return /^https?:\/\//i.test(u)?u:'';};
+  const data={...cur,
+    address:String(b.address??cur.address).slice(0,200),
+    hours:String(b.hours??cur.hours).slice(0,1000),
+    reviewUrl:cleanUrl(b.reviewUrl??cur.reviewUrl),
+    listingUrl:cleanUrl(b.listingUrl??cur.listingUrl),
+    photos:Array.isArray(b.photos)?b.photos.map(cleanUrl).filter(Boolean).slice(0,24):cur.photos,
+    packages:Array.isArray(b.packages)&&b.packages.length?b.packages.slice(0,20).map((x,i)=>({
+      id:String(x.id||('pkg-'+(i+1))).replace(/[^a-z0-9-]/gi,'-').slice(0,40),
+      name:String(x.name||'Package').slice(0,100),
+      price:Math.max(0,Math.round((Number(x.price)||0)*100)/100),
+      desc:String(x.desc||'').slice(0,300)})).filter(x=>x.name):cur.packages};
+  res.json(await saveBT(data)); });
+app.get('/blessed-touch/admin',(req,res)=>res.sendFile(path.join(__dirname,'public','blessed-touch-admin.html')));
+
 app.post('/api/bookings', async (req, res) => {
   const { name, email, phone, address, notes, package: pkg } = req.body || {};
-  const PACKAGES = { 'car-wash': ['Blessed Touch - Regular Car Wash', 100], 'car-full': ['Blessed Touch - Car Full In-and-Out', 175], 'suv-wash': ['Blessed Touch - SUV Regular Wash', 150], 'suv-full': ['Blessed Touch - SUV Full In-and-Out', 250] };
-  if (!name || !email || !PACKAGES[pkg]) return res.status(400).json({ error: 'name, email and package are required' });
-  const [pname, price] = PACKAGES[pkg];
+  const bt = await getBT().catch(()=>DEFAULT_BT);
+  const found = bt.packages.find(x=>x.id===pkg);
+  if (!name || !email || !found) return res.status(400).json({ error: 'name, email and package are required' });
+  const pname = 'Blessed Touch - ' + found.name, price = found.price;
   const order = { orderId: 'BT-' + crypto.randomBytes(3).toString('hex').toUpperCase(), name: String(name).slice(0,120), email: String(email).slice(0,160), phone: String(phone||'').slice(0,40), address: String(address||'').slice(0,300), notes: ('BOOKING REQUEST ' + String(notes||'')).slice(0,500), items: [{ id: pkg, name: pname, price, qty: 1, lineTotal: price }], total: price, status: 'new', createdAt: new Date().toISOString() };
   try { await saveOrder(order); } catch(e){ return res.status(500).json({ error: 'could not save booking' }); }
   res.json({ ok: true, orderId: order.orderId, total: price });

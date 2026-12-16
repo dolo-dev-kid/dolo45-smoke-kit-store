@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blessed Touch Admin — Polo</title><style>body{background:#0d0b07;color:#f3e5b8;font-family:Georgia,serif;margin:0}main{max-width:860px;margin:auto;padding:24px 16px}h1{letter-spacing:2px}.card{background:#17130b;border:1px solid #c9a227;border-radius:10px;padding:18px;margin:16px 0}label{display:block;margin:12px 0 4px}input,textarea{width:100%;box-sizing:border-box;padding:11px;background:#0d0b07;color:#f3e5b8;border:1px solid #3a2f14;border-radius:5px}button{background:#c9a227;border:0;padding:12px 18px;font-weight:bold;cursor:pointer;border-radius:5px;margin:6px 6px 6px 0}.pkg{display:grid;grid-template-columns:2fr 1fr;gap:8px;border-top:1px solid #3a2f14;padding:10px 0}a{color:#e6c65c}img{max-width:160px;margin:6px;border-radius:8px}</style></head><body><main>
+<p><a href="/blessed-touch">&larr; Blessed Touch page</a> · <a href="/">Hub</a></p>
+<h1>BLESSED TOUCH ADMIN</h1><p>Polo — change your rates, packages, pics, hours and Google review link here. Wesley's admin PIN works here too.</p>
+<div class="card" id="login"><label>Admin PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password"><button onclick="login()">LOG IN</button><p id="lm"></p></div>
+<div id="panel" style="display:none">
+<div class="card"><h2>Packages &amp; Rates</h2><div id="pkgs"></div><button onclick="addPkg()">+ Add package</button></div>
+<div class="card"><h2>Business</h2>
+<label>Address</label><input id="address">
+<label>Hours (one day per line)</label><textarea id="hours" rows="7"></textarea>
+<label>Google review link (paste your Google review URL)</label><input id="reviewUrl" placeholder="https://g.page/r/.../review">
+<label>Listing link</label><input id="listingUrl">
+<label>Photos — one image URL per line (add/change pics)</label><textarea id="photos" rows="5" placeholder="https://.../photo.jpg"></textarea>
+<div id="preview"></div></div>
+<button onclick="save()">SAVE CHANGES</button><p id="m"></p></div></main>
+<script>
+let token=sessionStorage.getItem('btToken')||'',data=null;
+const $=id=>document.getElementById(id);
+async function login(){const r=await fetch('/api/blessed-touch/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:$('pin').value})});const j=await r.json();if(!r.ok){$('lm').textContent=j.error||'Login failed';return;}token=j.token;sessionStorage.setItem('btToken',token);load();}
+async function load(){data=await(await fetch('/api/blessed-touch')).json();$('login').style.display='none';$('panel').style.display='block';
+$('address').value=data.address||'';$('hours').value=data.hours||'';$('reviewUrl').value=data.reviewUrl||'';$('listingUrl').value=data.listingUrl||'';$('photos').value=(data.photos||[]).join('\n');renderPkgs();preview();}
+function renderPkgs(){$('pkgs').innerHTML=data.packages.map((p,i)=>`<div class="pkg"><input value="${p.name.replace(/"/g,'&quot;')}" onchange="data.packages[${i}].name=this.value" aria-label="Package name"><input type="number" min="0" step="1" value="${p.price}" onchange="data.packages[${i}].price=Number(this.value)" aria-label="Price"><input value="${(p.desc||'').replace(/"/g,'&quot;')}" onchange="data.packages[${i}].desc=this.value" placeholder="Description"><button onclick="data.packages.splice(${i},1);renderPkgs()">Remove</button></div>`).join('');}
+function addPkg(){data.packages.push({id:'pkg-'+Date.now(),name:'New Package',price:0,desc:''});renderPkgs();}
+function preview(){$('preview').innerHTML=$('photos').value.split('\n').filter(Boolean).map(u=>`<img src="${u.trim()}" alt="">`).join('');}
+$('photos').addEventListener('input',preview);
+async function save(){const body={packages:data.packages,address:$('address').value,hours:$('hours').value,reviewUrl:$('reviewUrl').value,listingUrl:$('listingUrl').value,photos:$('photos').value.split('\n').map(s=>s.trim()).filter(Boolean)};
+const r=await fetch('/api/blessed-touch/admin',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});const j=await r.json();
+$('m').textContent=r.ok?'Saved. Live on the Blessed Touch page and hub.':(j.error||'Save failed — log in again.');if(r.ok)data=j;}
+if(token)load();
+</script></body></html>
