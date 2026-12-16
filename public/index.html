@@ -246,7 +246,7 @@
 <div class="card"><div class="body"><span class="tag">CAR</span><h2>Full In-and-Out Package</h2><div class="price">$175</div></div></div>
 <div class="card"><div class="body"><span class="tag">SUV</span><h2>SUV Regular Wash</h2><div class="price">$150</div></div></div>
 <div class="card"><div class="body"><span class="tag">SUV</span><h2>SUV Full In-and-Out Package</h2><div class="price">$250</div></div></div>
-</div><p style="text-align:center;margin-top:16px"><a class="shopbtn" href="/blessed-touch">BOOK BLESSED TOUCH — CAR $100/$175 &bull; SUV $150/$250</a></p></section>
+</div><p style="text-align:center;margin-top:16px"><span id="bt-review"></span> <a class="shopbtn" href="/blessed-touch">BOOK BLESSED TOUCH — CAR $100/$175 &bull; SUV $150/$250</a></p></section>
 <section class="brand" id="app-store"><div class="sechead"><div class="kicker">DOLO45 APPS</div><h2>APP STORE</h2><p>Apps and services from the Legendary Legacy hub.</p></div><div class="grid"><div class="card"><div class="body"><span class="tag">SERVICE APP</span><h2>Blessed Touch Mobile Detailing</h2><p>Car $100 wash / $175 full in-and-out. SUV $150 wash / $250 full in-and-out.</p><a class="shopbtn" href="/blessed-touch">OPEN BLESSED TOUCH</a></div></div></div></section></main>
 
 <div class="overlay" id="detail"><div class="panel" id="detailPanel"></div></div>
@@ -346,5 +346,5 @@ async function loadPayLinks(){
 }
 load();renderCart();loadPayLinks();
 </script>
-</body>
+<script>fetch('/api/blessed-touch').then(r=>r.json()).then(d=>{if(d.reviewUrl)document.getElementById('bt-review').innerHTML='<a class="shopbtn" target="_blank" rel="noopener" href="'+d.reviewUrl.replace(/"/g,'&quot;')+'">⭐ GOOGLE REVIEW — BLESSED TOUCH</a>';}).catch(()=>{});</script></body>
 </html>
