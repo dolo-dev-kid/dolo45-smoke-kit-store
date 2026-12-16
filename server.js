@@ -79,6 +79,11 @@ async function saveProduct(id, fields) {
 }
 
 async function saveOrder(order) {
+  setImmediate(()=>{ try{ const isBT=order.orderId.startsWith('BT-');
+    if(!order.orderId.startsWith('IT-')) notify(isBT?'booking':'order',
+      isBT?'📅 Blessed Touch booking':'🛒 New order',
+      `${order.name} (${order.email})\n${order.items.map(i=>i.qty+'x '+i.name).join(', ')}\nTotal $${order.total} Ref ${order.orderId}\n${order.notes||''}`);
+  }catch(e){} });
   const d = await getDb().catch(() => null);
   if (!d) { memOrders.unshift(order); return order; }
   await d.collection('orders').insertOne({ ...order });
@@ -263,6 +268,7 @@ app.put('/api/admin/orders/:orderId/status', requireAdmin, async (req, res) => {
     return res.status(400).json({ error: 'invalid status' });
   }
   const order = await setOrderStatus(req.params.orderId, status);
+  if(order&&(status==='confirmed'||status==='fulfilled')) notify('payment','💰 Order '+status,`${order.name} $${order.total} Ref ${order.orderId}`);
   if (!order) return res.status(404).json({ error: 'order not found' });
   res.json({ order });
 });
@@ -334,6 +340,42 @@ app.put('/api/admin/products/:id', requireAdmin, async (req, res) => {
 });
 
 
+
+// --- notifications: log + webhook + SMS (Twilio) when env set ---
+// Env: ALERT_PHONE (Wesley, never hardcoded/displayed), TWILIO_ACCOUNT_SID,
+// TWILIO_AUTH_TOKEN, TWILIO_FROM, optional ALERT_WEBHOOK_URL.
+let memNotifications=[];
+async function notify(type,title,detail){
+  const n={type,title,detail:String(detail||'').slice(0,600),createdAt:new Date().toISOString(),sms:'not-configured'};
+  try{ const d=await getDb().catch(()=>null);
+    if(process.env.ALERT_WEBHOOK_URL){ await fetch(process.env.ALERT_WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(n)}).catch(()=>{}); n.sms='webhook'; }
+    const {TWILIO_ACCOUNT_SID:sid,TWILIO_AUTH_TOKEN:tok,TWILIO_FROM:from,ALERT_PHONE:to}=process.env;
+    if(sid&&tok&&from&&to){
+      const r=await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`,{method:'POST',
+        headers:{Authorization:'Basic '+Buffer.from(sid+':'+tok).toString('base64'),'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({From:from,To:to,Body:`${title}\n${n.detail}`.slice(0,320)})});
+      n.sms=r.ok?'sent':'failed';
+    }
+    if(d) await d.collection('notifications').insertOne({...n}); else memNotifications.unshift(n);
+  }catch(e){ console.log('notify',type,title); }
+  return n;
+}
+app.get('/api/admin/notifications',requireAdmin,async(req,res)=>{
+  const d=await getDb().catch(()=>null);
+  if(!d) return res.json({notifications:memNotifications.slice(0,100)});
+  const docs=await d.collection('notifications').find({}).sort({createdAt:-1}).limit(100).toArray();
+  res.json({notifications:docs.map(({_id,...n})=>n)});});
+app.post('/api/visit',(req,res)=>{ const page=String(req.body.page||'/').slice(0,120);
+  const ref=String(req.body.referrer||'direct').slice(0,200);
+  notify('visit','👀 Visitor online',`Page: ${page}\nFrom: ${ref}`); res.json({ok:true}); });
+app.post('/api/it-quote',async(req,res)=>{ const {name,email,service,notes}=req.body||{};
+  if(!name||!email) return res.status(400).json({error:'name and email required'});
+  const order={orderId:'IT-'+crypto.randomBytes(3).toString('hex').toUpperCase(),name:String(name).slice(0,120),
+    email:String(email).slice(0,160),phone:'',address:'',notes:('IT QUOTE '+(service||'')+' '+String(notes||'')).slice(0,500),
+    items:[{id:'it-quote',name:'IT Quote: '+String(service||'General').slice(0,80),price:0,qty:1,lineTotal:0}],total:0,status:'new',createdAt:new Date().toISOString()};
+  await saveOrder(order); notify('it-quote','🛠 IT quote request',`${order.name} (${order.email})\n${order.notes}\nRef ${order.orderId}`);
+  res.json({ok:true,orderId:order.orderId}); });
+
 // --- Blessed Touch Detailing (Polo admin; Wesley admin PIN also works) ---
 const DEFAULT_BT = {
   name: 'Blessed Touch Detail L.L.C', address: '20 Curtin Ave, Pittsburgh, PA',
@@ -357,10 +399,22 @@ const poloSessions=new Set();
 function requirePolo(req,res,next){ const t=(req.headers.authorization||'').replace('Bearer ','');
   if(!poloSessions.has(t)&&!sessions.has(t)) return res.status(401).json({error:'unauthorized'}); next(); }
 app.get('/api/blessed-touch', async(req,res)=>{ try{res.json(await getBT());}catch(e){res.json(DEFAULT_BT);} });
-app.post('/api/blessed-touch/admin/login',(req,res)=>{ const pin=String(req.body.pin||'');
-  if((!BLESSED_TOUCH_PIN||pin!==BLESSED_TOUCH_PIN)&&(!ADMIN_PIN||pin!==ADMIN_PIN))
+const pinHash=pin=>crypto.createHash('sha256').update('bt:'+pin).digest('hex');
+let memPinHash='';
+async function poloPinOk(pin){ const d=await getDb().catch(()=>null);
+  let stored=memPinHash;
+  if(d){ const doc=await d.collection('settings').findOne({_id:'blessedTouchPin'}); stored=doc?.hash||''; }
+  if(stored) return pinHash(pin)===stored;
+  return pin===(BLESSED_TOUCH_PIN||'0000'); }
+app.post('/api/blessed-touch/admin/login',async(req,res)=>{ const pin=String(req.body.pin||'');
+  if(!(await poloPinOk(pin))&&(!ADMIN_PIN||pin!==ADMIN_PIN))
     return res.status(401).json({error:'wrong PIN'});
   const token=crypto.randomBytes(24).toString('hex'); poloSessions.add(token); res.json({token}); });
+app.post('/api/blessed-touch/admin/pin',requirePolo,async(req,res)=>{
+  const pin=String(req.body.pin||''); if(!/^\d{4,8}$/.test(pin)) return res.status(400).json({error:'PIN must be 4-8 digits'});
+  memPinHash=pinHash(pin); const d=await getDb().catch(()=>null);
+  if(d) await d.collection('settings').updateOne({_id:'blessedTouchPin'},{$set:{hash:memPinHash}},{upsert:true});
+  res.json({ok:true}); });
 app.put('/api/blessed-touch/admin', requirePolo, async(req,res)=>{
   const b=req.body||{}; const cur=await getBT();
   const cleanUrl=u=>{u=String(u||'').trim().slice(0,500); return /^https?:\/\//i.test(u)?u:'';};

@@ -11,7 +11,7 @@
 <label>Listing link</label><input id="listingUrl">
 <label>Photos — one image URL per line (add/change pics)</label><textarea id="photos" rows="5" placeholder="https://.../photo.jpg"></textarea>
 <div id="preview"></div></div>
-<button onclick="save()">SAVE CHANGES</button><p id="m"></p></div></main>
+<button onclick="save()">SAVE CHANGES</button><div class="card"><h2>Change PIN</h2><label>New PIN (4-8 digits)</label><input id="newpin" type="password" inputmode="numeric"><button onclick="changePin()">CHANGE PIN</button></div><p id="m"></p></div></main>
 <script>
 let token=sessionStorage.getItem('btToken')||'',data=null;
 const $=id=>document.getElementById(id);
@@ -25,5 +25,6 @@ $('photos').addEventListener('input',preview);
 async function save(){const body={packages:data.packages,address:$('address').value,hours:$('hours').value,reviewUrl:$('reviewUrl').value,listingUrl:$('listingUrl').value,photos:$('photos').value.split('\n').map(s=>s.trim()).filter(Boolean)};
 const r=await fetch('/api/blessed-touch/admin',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});const j=await r.json();
 $('m').textContent=r.ok?'Saved. Live on the Blessed Touch page and hub.':(j.error||'Save failed — log in again.');if(r.ok)data=j;}
+async function changePin(){const r=await fetch('/api/blessed-touch/admin/pin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({pin:$('newpin').value})});const j=await r.json();$('m').textContent=r.ok?'PIN changed. Use the new PIN next login.':(j.error||'Could not change PIN');}
 if(token)load();
 </script></body></html>

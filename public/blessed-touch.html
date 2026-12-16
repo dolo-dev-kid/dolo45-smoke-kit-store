@@ -13,4 +13,4 @@ let links='';if(d.reviewUrl)links+=`<a class="btn" href="${esc(d.reviewUrl)}" ta
 if(d.listingUrl)links+=`<a href="${esc(d.listingUrl)}" target="_blank" rel="noopener">View Blessed Touch Detail L.L.C listing</a>`;
 document.getElementById('links').innerHTML=links;});
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json();document.getElementById('m').textContent=r.ok?('Booking request sent. Reference: '+j.orderId):(j.error||'Could not send');};
-</script></body></html>
+</script><script>if(!sessionStorage.getItem('visited')){sessionStorage.setItem('visited','1');fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname,referrer:document.referrer||'direct'})}).catch(()=>{});}</script></body></html>

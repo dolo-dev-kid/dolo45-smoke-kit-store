@@ -55,7 +55,7 @@
   </div>
 
   <h2>Orders</h2>
-  <div id="orders"></div>
+  <div id="orders"></div><h2>Notifications</h2><div id="notifications"></div>
 
   <h2>Products</h2>
   <p class="muted">Edit, swap photos from your phone, mark out of stock — the store updates right away.</p>
@@ -101,13 +101,15 @@ async function login() {
 }
 function showDash() {
   $('login').style.display = 'none'; $('dash').style.display = 'block';
-  loadOverview(); loadOrders(); loadProducts(); loadPayLinks();
+  loadOverview(); loadOrders(); loadNotifications(); loadProducts(); loadPayLinks();
 }
 async function guard(r) {
   if (r.status === 401) { sessionStorage.removeItem('twToken'); location.reload(); return false; }
   return true;
 }
 
+async function loadNotifications(){const r=await fetch('/api/admin/notifications',{headers:auth()});if(!r.ok)return;const d=await r.json();
+$('notifications').innerHTML=d.notifications.length?d.notifications.map(n=>'<p><b>'+n.title+'</b> <span class="muted">'+new Date(n.createdAt).toLocaleString()+' · SMS: '+n.sms+'</span><br>'+String(n.detail).replace(/\n/g,'<br>')+'</p>').join(''):'<p class="muted">No notifications yet.</p>';}
 async function loadOverview() {
   const r = await fetch('/api/admin/overview', { headers: auth() });
   if (!(await guard(r))) return;
