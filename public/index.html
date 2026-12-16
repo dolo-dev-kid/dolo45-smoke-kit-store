@@ -237,12 +237,7 @@
 </div></section>
 
 <section class="brand" id="dog-clothes"><div class="sechead"><div class="kicker">LEGENDARY LEGACY</div><h2>LEGENDARY LEGACY DOG CLOTHES</h2><p>Match your dog — Legendary Legacy tanks, tees, hoodies, fleece and parkas for dogs. Sizes XS-3XL. Made to order, fulfilled by Gelato. Order request through the cart — pick your dog's size on each item.</p></div><div class="grid" id="dogGrid">Loading…</div></section>
-<section class="brand" id="shoes"><div class="sechead"><div class="kicker">LEGENDARY LEGACY HUB</div><h2>SHOES</h2><p>FSO, RNO, LL, Trippe Brand shoes — plus dog shoes and boots. Our brands only. Coming soon, prices to be announced.</p></div><div class="grid"><div class="card"><div class="body"><span class="tag">FSO</span><h2>FSO Shoes</h2><p>Fly Shit Only shoes — Legendary Legacy family footwear.</p><div class="price">Coming Soon</div><p class="note">Prices coming soon. Want a pair? Send an order request through the cart notes / contact Dolo45 to get on the list.</p></div></div>
-<div class="card"><div class="body"><span class="tag">RNO</span><h2>RNO Shoes</h2><p>Real ones only — RNO shoes.</p><div class="price">Coming Soon</div><p class="note">Prices coming soon. Want a pair? Send an order request through the cart notes / contact Dolo45 to get on the list.</p></div></div>
-<div class="card"><div class="body"><span class="tag">LEGENDARY LEGACY</span><h2>LL Shoes</h2><p>Double L — Legendary Legacy shoes.</p><div class="price">Coming Soon</div><p class="note">Prices coming soon. Want a pair? Send an order request through the cart notes / contact Dolo45 to get on the list.</p></div></div>
-<div class="card"><div class="body"><span class="tag">THE TRIPPE BRAND</span><h2>Trippe Brand Shoes</h2><p>Hippie colors, mushrooms — Trippe Brand shoes.</p><div class="price">Coming Soon</div><p class="note">Prices coming soon. Want a pair? Send an order request through the cart notes / contact Dolo45 to get on the list.</p></div></div>
-<div class="card"><div class="body"><span class="tag">LEGENDARY LEGACY DOG</span><h2>Dog Shoes & Boots</h2><p>Dog shoes and boots to match the fit — Legendary Legacy dog footwear.</p><div class="price">Coming Soon</div><p class="note">Prices coming soon. Want a pair? Send an order request through the cart notes / contact Dolo45 to get on the list.</p></div></div>
-</div></section>
+<section class="brand" id="shoes"><div class="sechead"><div class="kicker">LEGENDARY LEGACY HUB</div><h2>SHOES</h2><p>FSO, RNO, LL and Trippe Brand shoes — low-tops $80, high-tops $100. US sizes 5-14. Order request through the cart. Dog shoes and boots coming soon.</p></div><div class="grid" id="shoeGrid">Loading…</div><div class="grid"><div class="card"><div class="body"><span class="tag">LEGENDARY LEGACY DOG</span><h2>Dog Shoes & Boots</h2><p>Dog shoes and boots to match the fit.</p><div class="price">Coming Soon</div></div></div></div></section>
 <section class="brand" id="music"><div class="sechead"><div class="kicker">DOLO45</div><h2>MUSIC DOWNLOADS</h2><p>Downloads coming soon. Listen now on YouTube.</p></div><div class="grid">
 <div class="card"><div class="body"><span class="tag">LEAD SINGLE</span><h2>Baddest on the planet</h2><p>Downloads coming soon — listen on YouTube @Dolo45-y2n.</p><a class="shopbtn" href="https://www.youtube.com/@Dolo45-y2n" target="_blank" rel="noopener">LISTEN ON YOUTUBE</a></div></div>
 <div class="card"><div class="body"><span class="tag">CATALOG</span><h2>Dolo45 Catalog</h2><p>Downloads coming soon — full catalog listening on YouTube @Dolo45-y2n.</p><a class="shopbtn" href="https://www.youtube.com/@Dolo45-y2n" target="_blank" rel="noopener">LISTEN ON YOUTUBE</a></div></div>
@@ -293,12 +288,13 @@ async function load(){
         <span class="tag">${p.tag||''}</span>
         <h2>${p.name}</h2><p>${p.desc}</p>
         <div class="price">${money(p.price)}${p.inStock===false?' <span class="tag">OUT OF STOCK</span>':''}</div>
-        ${p.sizes?`<label class="note">Dog size <select id="size-${p.id}">${p.sizes.map(z=>`<option ${z==='M'?'selected':''}>${z}</option>`).join('')}</select></label>`:''}
+        ${p.sizes?`<label class="note">Size <select id="size-${p.id}">${p.sizes.map(z=>`<option ${(z==='M'||z==='10')?'selected':''}>${z}</option>`).join('')}</select></label>`:''}
         <button class="add" ${p.inStock===false?'disabled style="opacity:.45"':''} onclick="addToCart('${p.id}',1)">${p.inStock===false?'OUT OF STOCK':'ADD TO CART'}</button>
       </div>
     </div>`;
-  document.getElementById('grid').innerHTML=products.filter(p=>p.category!=='dog').map(card).join('');
+  document.getElementById('grid').innerHTML=products.filter(p=>!['dog','shoes'].includes(p.category)).map(card).join('');
   const dg=document.getElementById('dogGrid'); if(dg) dg.innerHTML=products.filter(p=>p.category==='dog').map(card).join('');
+  const sg=document.getElementById('shoeGrid'); if(sg) sg.innerHTML=products.filter(p=>p.category==='shoes').map(card).join('');
 }
 function cartItems(){return Object.entries(cart).filter(([,q])=>q>0).map(([key,qty])=>{const [id,size]=key.split('|');return{key,id,size,qty,p:products.find(x=>x.id===id)};}).filter(i=>i.p);}
 function renderCart(){
