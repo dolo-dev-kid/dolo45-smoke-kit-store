@@ -71,7 +71,7 @@
   <h1>TRIPPE WORLD</h1>
   <p>The Legendary Legacy hub — all brands, smoke kits, music, events and detailing.</p>
   <nav class="brandnav">
-    <a href="#smoke-kits">SMOKE KITS</a><a href="#legendary-legacy">LEGENDARY LEGACY</a><a href="#trippe-brand">THE TRIPPE BRAND</a><a href="#rno">R.N.O</a><a href="#rso">R.S.O</a><a href="#kcr-mymy">KCR / MYMY</a><a href="#jennypoo">JENNYPOO</a><a href="#baddest">BADDEST</a><a href="#nati-life">NATI LIFE</a><a href="#rno-varsity">RNO VARSITY</a><a href="#dog-clothes">DOG CLOTHES</a><a href="#shoes">SHOES</a><a href="#music">MUSIC</a><a href="#events">EVENTS</a><a href="/blessed-touch">BLESSED TOUCH DETAILING</a><a href="#app-store">APP STORE</a>
+    <a href="#smoke-kits">SMOKE KITS</a><a href="#legendary-legacy">LEGENDARY LEGACY</a><a href="#trippe-brand">THE TRIPPE BRAND</a><a href="#rno">R.N.O</a><a href="#rso">R.S.O</a><a href="#kcr-mymy">KCR / MYMY</a><a href="#jennypoo">JENNYPOO</a><a href="#baddest">BADDEST</a><a href="#nati-life">NATI LIFE</a><a href="#rno-varsity">RNO VARSITY</a><a href="#dog-clothes">DOG CLOTHES</a><a href="#shoes">SHOES</a><a href="#hats">HATS</a><a href="#music">MUSIC</a><a href="#events">EVENTS</a><a href="/blessed-touch">BLESSED TOUCH DETAILING</a><a href="#app-store">APP STORE</a>
   </nav>
 </header>
 <div class="cartbar">
@@ -239,6 +239,7 @@
 <section class="brand" id="rno-varsity"><div class="sechead"><div class="kicker">R.N.O CUSTOM</div><h2>RNO VARSITY JACKET</h2><p>Gray body, red sleeves, round black and red RNO logo. Customize it — put your last name above the RNO logo. Price coming soon; order request open now.</p></div><div class="grid" id="varsityGrid">Loading…</div></section>
 <section class="brand" id="dog-clothes"><div class="sechead"><div class="kicker">LEGENDARY LEGACY</div><h2>LEGENDARY LEGACY DOG CLOTHES</h2><p>Match your dog — Legendary Legacy tanks, tees, hoodies, fleece and parkas for dogs. Sizes XS-3XL. Made to order via Gelato catalog. Buyable now — order through cart, pay Chime/Venmo/OnePay with order number in note; fulfillment manual until each design is created in Gelato — pick your dog's size on each item.</p></div><div class="grid" id="dogGrid">Loading…</div></section>
 <section class="brand" id="shoes"><div class="sechead"><div class="kicker">LEGENDARY LEGACY HUB</div><h2>SHOES</h2><p>FSO, RNO, LL and Trippe Brand shoes — low-tops $80, high-tops $100, boots $125 (work, classic and duck-boot styles). Buyable now — order through cart, pay Chime/Venmo/OnePay with order number in note. US sizes 5-14. Order request through the cart. Dog shoes and boots coming soon.</p></div><div class="grid" id="shoeGrid">Loading…</div><div class="grid"><div class="card"><div class="body"><span class="tag">LEGENDARY LEGACY DOG</span><h2>Dog Shoes & Boots</h2><p>Dog shoes and boots to match the fit.</p><div class="price">Coming Soon</div></div></div></div></section>
+<section class="brand" id="hats"><div class="sechead"><div class="kicker">LEGENDARY LEGACY HUB</div><h2>HATS</h2><p>LL, RNO, FSO and Trippe Brand hats — snapbacks $35, fitted $40, dad hats $35. Pick your size and color. Buyable now — order through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until each design is created with our print partner.</p></div><div class="grid" id="hatGrid">Loading…</div></section>
 <section class="brand" id="music"><div class="sechead"><div class="kicker">DOLO45</div><h2>MUSIC DOWNLOADS</h2><p>Downloads coming soon. Listen now on YouTube.</p></div><div class="grid">
 <div class="card"><div class="body"><span class="tag">LEAD SINGLE</span><h2>Baddest on the planet</h2><p>Downloads coming soon — listen on YouTube @Dolo45-y2n.</p><a class="shopbtn" href="https://www.youtube.com/@Dolo45-y2n" target="_blank" rel="noopener">LISTEN ON YOUTUBE</a></div></div>
 <div class="card"><div class="body"><span class="tag">CATALOG</span><h2>Dolo45 Catalog</h2><p>Downloads coming soon — full catalog listening on YouTube @Dolo45-y2n.</p><a class="shopbtn" href="https://www.youtube.com/@Dolo45-y2n" target="_blank" rel="noopener">LISTEN ON YOUTUBE</a></div></div>
@@ -291,25 +292,27 @@ async function load(){
         <div class="price">${p.comingSoon?'Coming Soon — order request open':money(p.price)}${p.inStock===false?' <span class="tag">OUT OF STOCK</span>':''}</div>
         ${p.customizeLastName?`<label class="note">Last name above RNO logo <input id="lastname-${p.id}" maxlength="24" placeholder="Your last name" style="width:100%;padding:8px;margin:4px 0"></label>`:''}
         ${p.sizes?`<label class="note">Size <select id="size-${p.id}">${p.sizes.map(z=>`<option ${(z==='M'||z==='10')?'selected':''}>${z}</option>`).join('')}</select></label>`:''}
+        ${p.colors?`<label class="note">Color <select id="color-${p.id}">${p.colors.map(c=>`<option>${c}</option>`).join('')}</select></label>`:''}
         <button class="add" ${p.inStock===false?'disabled style="opacity:.45"':''} onclick="addToCart('${p.id}',1)">${p.inStock===false?'OUT OF STOCK':'ADD TO CART'}</button>
       </div>
     </div>`;
-  document.getElementById('grid').innerHTML=products.filter(p=>!['dog','shoes','varsity'].includes(p.category)).map(card).join('');
+  document.getElementById('grid').innerHTML=products.filter(p=>!['dog','shoes','varsity','hats'].includes(p.category)).map(card).join('');
   const dg=document.getElementById('dogGrid'); if(dg) dg.innerHTML=products.filter(p=>p.category==='dog').map(card).join('');
   const sg=document.getElementById('shoeGrid'); if(sg) sg.innerHTML=products.filter(p=>p.category==='shoes').map(card).join('');
   const vg=document.getElementById('varsityGrid'); if(vg) vg.innerHTML=products.filter(p=>p.category==='varsity').map(card).join('');
+  const hg=document.getElementById('hatGrid'); if(hg) hg.innerHTML=products.filter(p=>p.category==='hats').map(card).join('');
 }
-function cartItems(){return Object.entries(cart).filter(([,q])=>q>0).map(([key,qty])=>{const [id,size,...rest]=key.split('|');return{key,id,size,customLastName:rest.join('|')||undefined,qty,p:products.find(x=>x.id===id)};}).filter(i=>i.p);}
+function cartItems(){return Object.entries(cart).filter(([,q])=>q>0).map(([key,qty])=>{const [id,size,...rest]=key.split('|');const p=products.find(x=>x.id===id);const isHat=p&&p.colors;return{key,id,size,color:isHat?(rest[0]||undefined):undefined,customLastName:isHat?undefined:(rest.join('|')||undefined),qty,p};}).filter(i=>i.p);}
 function renderCart(){
   const items=cartItems();
   document.getElementById('cartCount').textContent=`Cart: ${items.reduce((s,i)=>s+i.qty,0)} items`;
   document.getElementById('cartLines').innerHTML=items.length?items.map(i=>`
-    <div class="line"><span>${i.p.name}${i.size?' (Size '+i.size+')':''}${i.customLastName?' — Last name: '+i.customLastName:''} &times; ${i.qty}</span>
+    <div class="line"><span>${i.p.name}${i.size?' (Size '+i.size+')':''}${i.color?' — Color: '+i.color:''}${i.customLastName?' — Last name: '+i.customLastName:''} &times; ${i.qty}</span>
     <span>${money(i.p.price*i.qty)} <button onclick="addToCart('${i.key}',-1,true)">remove one</button></span></div>`).join('')
     :'<p class="note">Cart is empty.</p>';
   document.getElementById('cartTotal').textContent=money(items.reduce((s,i)=>s+i.p.price*i.qty,0));
 }
-function addToCart(id,delta,isKey){let key=id; if(!isKey){const p=products.find(x=>x.id===id); if(p&&p.sizes){const sel=document.getElementById('size-'+id); key=id+'|'+(sel?sel.value:'M'); if(p.customizeLastName){const ln=document.getElementById('lastname-'+id); key+='|'+(ln?ln.value.trim():'');}}} cart[key]=Math.max(0,(cart[key]||0)+delta);renderCart();}
+function addToCart(id,delta,isKey){let key=id; if(!isKey){const p=products.find(x=>x.id===id); if(p&&(p.sizes||p.colors)){const sel=document.getElementById('size-'+id); key=id+'|'+(sel?sel.value:''); if(p.colors){const cs=document.getElementById('color-'+id); key+='|'+(cs?cs.value:p.colors[0]);} if(p.customizeLastName){const ln=document.getElementById('lastname-'+id); key+='|'+(ln?ln.value.trim():'');}}} cart[key]=Math.max(0,(cart[key]||0)+delta);renderCart();}
 function showDetail(id){
   const p=products.find(x=>x.id===id); let qty=1;
   const panel=document.getElementById('detailPanel');
@@ -330,7 +333,7 @@ document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
 document.getElementById('checkout').addEventListener('submit',async e=>{
   e.preventDefault();
   const msg=document.getElementById('orderMsg'); msg.className='msg';
-  const items=cartItems().map(i=>({id:i.id,size:i.size,customLastName:i.customLastName,qty:i.qty}));
+  const items=cartItems().map(i=>({id:i.id,size:i.size,color:i.color,customLastName:i.customLastName,qty:i.qty}));
   if(!items.length){msg.className='msg err';msg.textContent='Your cart is empty.';return;}
   const fd=new FormData(e.target);
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
