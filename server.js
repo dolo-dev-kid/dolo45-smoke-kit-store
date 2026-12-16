@@ -48,6 +48,7 @@ const SEED = [
   { id: 'trippe-work-boots', name: 'Trippe Brand Work Boots', price: 125, tag: 'Trippe Brand Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand rugged work-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
   { id: 'trippe-classic-boots', name: 'Trippe Brand Classic Boots', price: 125, tag: 'Trippe Brand Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand classic boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
   { id: 'trippe-duck-boots', name: 'Trippe Brand Duck Boots', price: 125, tag: 'Trippe Brand Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand waterproof duck-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/ll-dog.svg' },
+  { id: 'rno-varsity-jacket', name: 'RNO Varsity Jacket', price: 0, comingSoon: true, customizeLastName: true, tag: 'R.N.O Varsity', category: 'varsity', sizes: ['XS','S','M','L','XL','2XL','3XL'], desc: 'Gray body, red sleeves, round black and red RNO logo. Customize it — put your last name above the RNO logo. Price coming soon; place an order request and Dolo45 will confirm price and delivery.', image: '/img/photo/rno-varsity.jpg' },
   { id: 'full-kit', name: 'The Full Trippe World Kit', price: 50, tag: 'Full Kit — Best Value', desc: 'The whole handmade resin kit: rolling tray, grinder, tobacco bottle and leaf ashtray together. Made to order in Pittsburgh. Save $10 vs buying separately.', image: '/img/photo/full-kit.jpg', bundle: true },
 ];
 
@@ -250,7 +251,9 @@ app.post('/api/orders', async (req, res) => {
     const qty = Math.max(1, Math.min(99, parseInt(it.qty, 10) || 1));
     if (!p) return res.status(400).json({ error: `unknown product: ${it.id}` });
     if (p.inStock === false) return res.status(400).json({ error: `${p.name} is out of stock` });
-    const size = p.sizes && p.sizes.includes(it.size) ? it.size : (p.sizes ? 'M' : undefined); lines.push({ id: p.id, name: size ? p.name + ' (Size ' + size + ')' : p.name, size, price: p.price, qty, lineTotal: p.price * qty });
+    const size = p.sizes && p.sizes.includes(it.size) ? it.size : (p.sizes ? 'M' : undefined);
+    const customLastName = p.customizeLastName ? String(it.customLastName || '').trim().replace(/[^A-Za-z' -]/g, '').slice(0, 24) : undefined;
+    lines.push({ id: p.id, name: (size ? p.name + ' (Size ' + size + ')' : p.name) + (customLastName ? ' — Last name above logo: ' + customLastName : ''), size, customLastName, price: p.price, qty, lineTotal: p.price * qty });
     total += p.price * qty;
   }
   const order = {
