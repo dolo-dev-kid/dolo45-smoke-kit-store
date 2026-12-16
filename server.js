@@ -15,14 +15,23 @@ const ADMIN_PIN = process.env.ADMIN_PIN || '';
 app.use(express.json({ limit: '64kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Placeholder catalog — prices and images editable in /admin.
+// Catalog — real handmade product photos; prices and images editable in /admin.
 const SEED = [
-  { id: 'rolling-tray', name: 'Trippe World Rolling Tray', price: 25, tag: 'Tray', desc: 'Smooth rolling surface, raised edges, Trippe World medallion. Keeps everything in one spot.', image: '/img/rolling-tray.svg' },
-  { id: 'grinder', name: 'Trippe World Grinder', price: 10, tag: 'Grinder', desc: 'Heavy-duty multi-piece grinder with a clean, even grind every time.', image: '/img/grinder.svg' },
-  { id: 'tobacco-bottle', name: 'Trippe World Tobacco Bottle', price: 10, tag: 'Storage', desc: 'Pocket-size sealed bottle to hold your tobacco and keep it fresh.', image: '/img/tobacco-bottle.svg' },
-  { id: 'ashtray', name: 'Trippe World Ashtray', price: 15, tag: 'Ashtray', desc: 'Solid ashtray with deep rests. Built heavy, built to last.', image: '/img/ashtray.svg' },
-  { id: 'full-kit', name: 'The Full Trippe World Kit', price: 50, tag: 'Full Kit — Best Value', desc: 'The whole kit: rolling tray, grinder, tobacco bottle and ashtray together. Save $10 vs buying separately.', image: '/img/full-kit.svg', bundle: true },
+  { id: 'rolling-tray', name: 'Trippe World Rolling Tray', price: 25, tag: 'Tray', desc: 'Handmade resin rolling tray, poured and finished by hand — "I\'m a little high maintenance." Made to order in Pittsburgh; every piece is one of one.', image: '/img/photo/rolling-tray.jpg' },
+  { id: 'grinder', name: 'Trippe World Grinder', price: 10, tag: 'Grinder', desc: 'Handmade resin grinder with real teeth and a glitter-leaf finish. Made to order in Pittsburgh; every piece is one of one.', image: '/img/photo/grinder.jpg' },
+  { id: 'tobacco-bottle', name: 'Trippe World Tobacco Bottle', price: 10, tag: 'Storage', desc: 'Handmade resin hex jar to hold your tobacco and keep it fresh. Made to order in Pittsburgh; every piece is one of one.', image: '/img/photo/tobacco-bottle.jpg' },
+  { id: 'ashtray', name: 'Trippe World Ashtray', price: 15, tag: 'Ashtray', desc: 'Handmade resin leaf ashtray with deep rests and a glitter-leaf finish. Made to order in Pittsburgh; every piece is one of one.', image: '/img/photo/ashtray.jpg' },
+  { id: 'full-kit', name: 'The Full Trippe World Kit', price: 50, tag: 'Full Kit — Best Value', desc: 'The whole handmade resin kit: rolling tray, grinder, tobacco bottle and leaf ashtray together. Made to order in Pittsburgh. Save $10 vs buying separately.', image: '/img/photo/full-kit.jpg', bundle: true },
 ];
+
+// Wesley's real product photos (base64 in photos-data.js — GitHub push is text-only).
+const PHOTOS = require('./photos-data');
+app.get('/img/photo/:name.jpg', (req, res) => {
+  const b64 = PHOTOS[req.params.name];
+  if (!b64) return res.status(404).end();
+  res.set('Content-Type', 'image/jpeg').set('Cache-Control', 'public, max-age=86400')
+    .send(Buffer.from(b64, 'base64'));
+});
 
 // --- storage: Mongo when configured, memory otherwise ---
 let db = null;
