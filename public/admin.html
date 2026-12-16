@@ -4,70 +4,229 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trippe World Admin</title>
 <style>
-  *{box-sizing:border-box}body{background:#0d0b07;color:#f3e5b8;font-family:Arial,sans-serif;margin:0;padding:24px}
-  h1{font-family:Georgia,serif;letter-spacing:2px}h2{color:#e6c65c;margin-top:34px}
-  input,textarea{background:#14110a;border:1px solid #3a2f14;color:#f3e5b8;padding:10px;border-radius:5px;width:100%}
-  button{background:#c9a227;color:#14110a;border:0;padding:11px 18px;font-weight:bold;cursor:pointer;border-radius:5px}
-  .card{background:#17130b;border:1px solid #3a2f14;border-radius:10px;padding:16px;margin:12px 0;display:grid;gap:8px}
+  *{box-sizing:border-box}
+  body{background:#0d0b07;color:#f3e5b8;font-family:Arial,sans-serif;margin:0;padding:18px;max-width:900px;margin-inline:auto}
+  h1{font-family:Georgia,serif;letter-spacing:2px;font-size:26px;margin:6px 0 2px}
+  h2{color:#e6c65c;margin:30px 0 10px;font-size:20px}
+  input,textarea,select{background:#14110a;border:1px solid #3a2f14;color:#f3e5b8;padding:11px;border-radius:6px;width:100%;font-size:16px}
+  button{background:#c9a227;color:#14110a;border:0;padding:11px 16px;font-weight:bold;cursor:pointer;border-radius:6px;font-size:15px}
+  button.ghost{background:#241d0e;color:#e6c65c;border:1px solid #3a2f14}
+  button.danger{background:#5a1710;color:#ffb4a2}
+  button:disabled{opacity:.5}
+  .card{background:#17130b;border:1px solid #3a2f14;border-radius:10px;padding:14px;margin:12px 0;display:grid;gap:9px}
   .row{display:grid;grid-template-columns:2fr 1fr;gap:10px}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  td,th{border-bottom:1px solid #2c2412;padding:8px;text-align:left;vertical-align:top}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .muted{color:#b8a56e;font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:#17130b;border:1px solid #3a2f14;border-radius:10px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:28px;color:#e6c65c}
+  .stat span{font-size:12px;letter-spacing:1px;color:#b8a56e}
+  .thumb{width:100%;max-height:220px;object-fit:cover;border-radius:8px;border:1px solid #3a2f14}
+  .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:bold;letter-spacing:.5px}
+  .b-new{background:#c9a227;color:#14110a}.b-confirmed{background:#2e5a2e;color:#c8f0c8}
+  .b-fulfilled{background:#274b63;color:#c8e4f5}.b-cancelled{background:#5a1710;color:#ffb4a2}
+  .oos{color:#ff9d8a;font-weight:bold}.instock{color:#9fe29f;font-weight:bold}
+  label{font-size:12px;letter-spacing:1px;color:#b8a56e}
+  .filebtn{display:inline-block;background:#241d0e;color:#e6c65c;border:1px solid #3a2f14;
+    padding:11px 16px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:15px}
 </style>
 </head>
 <body>
-<h1>Trippe World — Store Admin</h1>
-<p class="muted">Legendary Legacy &bull; Dolo45</p>
+<h1>TRIPPE WORLD</h1>
+<p class="muted">Store Admin &bull; Legendary Legacy &bull; Dolo45</p>
+
 <div id="login">
   <p class="muted">Enter your admin PIN.</p>
   <div style="display:flex;gap:10px;max-width:420px">
-    <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
+    <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password">
     <button onclick="login()">UNLOCK</button>
   </div>
   <p class="muted" id="loginMsg"></p>
 </div>
+
 <div id="dash" style="display:none">
-  <h2>Products — names, prices, photos</h2>
-  <p class="muted">Swap in real product photo URLs when you have them. Prices update on the store immediately.</p>
-  <div id="products"></div>
-  <h2>Order requests</h2>
+  <h2>Overview</h2>
+  <div class="stats">
+    <div class="stat"><b id="stOrders">–</b><span>TOTAL ORDERS</span></div>
+    <div class="stat"><b id="stPending">–</b><span>NEW / PENDING</span></div>
+    <div class="stat"><b id="stRevenue">–</b><span>REVENUE</span></div>
+    <div class="stat"><b id="stProducts">–</b><span>PRODUCTS</span></div>
+  </div>
+
+  <h2>Orders</h2>
   <div id="orders"></div>
+
+  <h2>Products</h2>
+  <p class="muted">Edit, swap photos from your phone, mark out of stock — the store updates right away.</p>
+  <div id="products"></div>
+
+  <h2>Add a product</h2>
+  <div class="card">
+    <div class="row">
+      <div><label>NAME</label><input id="npName" placeholder="Trippe World …"></div>
+      <div><label>PRICE $</label><input id="npPrice" type="number" step="0.01" min="0" placeholder="0"></div>
+    </div>
+    <div><label>TAG</label><input id="npTag" placeholder="New"></div>
+    <div><label>DESCRIPTION</label><textarea id="npDesc" rows="2" placeholder="Handmade resin…"></textarea></div>
+    <div class="btnrow"><button onclick="addProduct()">ADD PRODUCT</button><span class="muted" id="npMsg"></span></div>
+    <p class="muted">It starts with a placeholder photo — upload the real one on its card after adding.</p>
+  </div>
 </div>
+
 <script>
-let token='';
-async function login(){
-  const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:document.getElementById('pin').value})});
-  const d=await r.json();
-  if(!r.ok){document.getElementById('loginMsg').textContent=d.error||'Wrong PIN';return;}
-  token=d.token;
-  document.getElementById('login').style.display='none';
-  document.getElementById('dash').style.display='block';
-  loadProducts();loadOrders();
+let token = sessionStorage.getItem('twToken') || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + Number(n || 0).toFixed(2).replace(/\.00$/, '');
+const normStatus = o => (!o.status || o.status === 'order-request') ? 'new' : o.status;
+const auth = () => ({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token });
+
+async function login() {
+  const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pin: $('pin').value }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $('loginMsg').textContent = d.error || 'Wrong PIN'; return; }
+  token = d.token; sessionStorage.setItem('twToken', token);
+  showDash();
 }
-async function loadProducts(){
-  const d=await (await fetch('/api/products')).json();
-  document.getElementById('products').innerHTML=d.products.map(p=>`
+function showDash() {
+  $('login').style.display = 'none'; $('dash').style.display = 'block';
+  loadOverview(); loadOrders(); loadProducts();
+}
+async function guard(r) {
+  if (r.status === 401) { sessionStorage.removeItem('twToken'); location.reload(); return false; }
+  return true;
+}
+
+async function loadOverview() {
+  const r = await fetch('/api/admin/overview', { headers: auth() });
+  if (!(await guard(r))) return;
+  const d = await r.json();
+  $('stOrders').textContent = d.totalOrders;
+  $('stPending').textContent = d.pendingOrders;
+  $('stRevenue').textContent = money(d.revenue);
+  $('stProducts').textContent = d.productCount;
+}
+
+async function loadOrders() {
+  const r = await fetch('/api/admin/orders', { headers: auth() });
+  if (!(await guard(r))) return;
+  const d = await r.json();
+  $('orders').innerHTML = d.orders.length ? d.orders.map(o => {
+    const st = normStatus(o);
+    return `<div class="card">
+      <div class="btnrow" style="justify-content:space-between">
+        <b>${esc(o.orderId)}</b><span class="badge b-${st}">${st.toUpperCase()}</span>
+      </div>
+      <div>${esc(o.name)}<br><span class="muted">${esc(o.email)} ${esc(o.phone || '')}<br>
+        ${esc(o.address || '')}${o.notes ? '<br>Notes: ' + esc(o.notes) : ''}</span></div>
+      <div>${(o.items || []).map(i => `${esc(i.name)} × ${i.qty} — ${money(i.lineTotal)}`).join('<br>')}</div>
+      <div class="btnrow" style="justify-content:space-between">
+        <b>Total ${money(o.total)}</b><span class="muted">${new Date(o.createdAt).toLocaleString()}</span>
+      </div>
+      <div class="btnrow">
+        <select id="st-${esc(o.orderId)}" style="width:auto;flex:1;min-width:150px">
+          ${['new','confirmed','fulfilled','cancelled'].map(s =>
+            `<option value="${s}" ${s === st ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}
+        </select>
+        <button onclick="setStatus('${esc(o.orderId)}')">UPDATE</button>
+        <button class="danger" onclick="deleteOrder('${esc(o.orderId)}')">DELETE</button>
+        <span class="muted" id="omsg-${esc(o.orderId)}"></span>
+      </div>
+    </div>`;
+  }).join('') : '<p class="muted">No orders yet.</p>';
+}
+async function setStatus(orderId) {
+  const status = $('st-' + orderId).value;
+  const r = await fetch('/api/admin/orders/' + orderId + '/status',
+    { method: 'PUT', headers: auth(), body: JSON.stringify({ status }) });
+  if (r.ok) { loadOrders(); loadOverview(); }
+  else $('omsg-' + orderId).textContent = 'Update failed.';
+}
+async function deleteOrder(orderId) {
+  if (!confirm('Delete order ' + orderId + ' for good?')) return;
+  const r = await fetch('/api/admin/orders/' + orderId, { method: 'DELETE', headers: auth() });
+  if (r.ok) { loadOrders(); loadOverview(); }
+}
+
+async function loadProducts() {
+  const d = await (await fetch('/api/products')).json();
+  $('products').innerHTML = d.products.map(p => `
     <div class="card" id="card-${p.id}">
-      <div class="row"><input data-f="name" value="${p.name.replace(/"/g,'&quot;')}"><input data-f="price" type="number" step="0.01" min="0" value="${p.price}"></div>
-      <input data-f="image" value="${p.image.replace(/"/g,'&quot;')}" placeholder="Image URL">
-      <textarea data-f="desc" rows="2">${p.desc}</textarea>
-      <div><button onclick="save('${p.id}')">SAVE</button> <span class="muted" id="msg-${p.id}"></span></div>
+      <img class="thumb" id="img-${p.id}" src="${esc(p.image)}" alt="${esc(p.name)}">
+      <div class="btnrow" style="justify-content:space-between">
+        <span class="${p.inStock === false ? 'oos' : 'instock'}">${p.inStock === false ? 'OUT OF STOCK' : 'IN STOCK'}</span>
+        <span class="muted">${esc(p.id)}</span>
+      </div>
+      <div class="row">
+        <div><label>NAME</label><input data-f="name" value="${esc(p.name)}"></div>
+        <div><label>PRICE $</label><input data-f="price" type="number" step="0.01" min="0" value="${p.price}"></div>
+      </div>
+      <div><label>TAG</label><input data-f="tag" value="${esc(p.tag || '')}"></div>
+      <div><label>DESCRIPTION</label><textarea data-f="desc" rows="3">${esc(p.desc)}</textarea></div>
+      <div class="btnrow">
+        <button onclick="saveProduct('${p.id}')">SAVE</button>
+        <label class="filebtn">📷 PHOTO<input type="file" accept="image/*" style="display:none"
+          onchange="uploadPhoto('${p.id}', this)"></label>
+        <button class="ghost" onclick="toggleStock('${p.id}', ${p.inStock === false})">
+          ${p.inStock === false ? 'MARK IN STOCK' : 'MARK OUT OF STOCK'}</button>
+        <button class="danger" onclick="deleteProduct('${p.id}', '${esc(p.name).replace(/'/g, '')}')">DELETE</button>
+        <span class="muted" id="msg-${p.id}"></span>
+      </div>
     </div>`).join('');
 }
-async function save(id){
-  const card=document.getElementById('card-'+id);const body={};
-  card.querySelectorAll('[data-f]').forEach(el=>body[el.dataset.f]=el.dataset.f==='price'?Number(el.value):el.value);
-  const r=await fetch('/api/admin/products/'+id,{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
-  document.getElementById('msg-'+id).textContent=r.ok?'Saved.':'Save failed.';
+async function saveProduct(id) {
+  const card = $('card-' + id), body = {};
+  card.querySelectorAll('[data-f]').forEach(el =>
+    body[el.dataset.f] = el.dataset.f === 'price' ? Number(el.value) : el.value);
+  const r = await fetch('/api/admin/products/' + id,
+    { method: 'PUT', headers: auth(), body: JSON.stringify(body) });
+  $('msg-' + id).textContent = r.ok ? 'Saved.' : 'Save failed.';
+  if (r.ok) loadOverview();
 }
-async function loadOrders(){
-  const r=await fetch('/api/admin/orders',{headers:{'Authorization':'Bearer '+token}});
-  const d=await r.json();
-  document.getElementById('orders').innerHTML=d.orders.length?`<table>
-    <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>When</th></tr>
-    ${d.orders.map(o=>`<tr><td>${o.orderId}</td><td>${o.name}<br><span class="muted">${o.email} ${o.phone||''}<br>${o.address||''} ${o.notes||''}</span></td>
-    <td>${o.items.map(i=>`${i.name} × ${i.qty}`).join('<br>')}</td><td>$${o.total}</td><td>${new Date(o.createdAt).toLocaleString()}</td></tr>`).join('')}
-    </table>`:'<p class="muted">No orders yet.</p>';
+async function toggleStock(id, currentlyOut) {
+  const r = await fetch('/api/admin/products/' + id,
+    { method: 'PUT', headers: auth(), body: JSON.stringify({ inStock: currentlyOut }) });
+  if (r.ok) loadProducts();
+}
+async function deleteProduct(id, name) {
+  if (!confirm('Delete "' + name + '" from the store for good?')) return;
+  const r = await fetch('/api/admin/products/' + id, { method: 'DELETE', headers: auth() });
+  if (r.ok) { loadProducts(); loadOverview(); }
+}
+async function addProduct() {
+  const body = { name: $('npName').value, price: Number($('npPrice').value),
+    tag: $('npTag').value, desc: $('npDesc').value };
+  const r = await fetch('/api/admin/products',
+    { method: 'POST', headers: auth(), body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $('npMsg').textContent = d.error || 'Could not add.'; return; }
+  $('npMsg').textContent = 'Added — upload its photo on the card above.';
+  $('npName').value = $('npPrice').value = $('npTag').value = $('npDesc').value = '';
+  loadProducts(); loadOverview();
+}
+function uploadPhoto(id, input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const msg = $('msg-' + id);
+  msg.textContent = 'Uploading photo…';
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const r = await fetch('/api/admin/products/' + id + '/photo',
+      { method: 'POST', headers: auth(), body: JSON.stringify({ dataUrl: reader.result }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { $('img-' + id).src = d.image; msg.textContent = 'Photo updated.'; }
+    else msg.textContent = d.error || 'Upload failed.';
+    input.value = '';
+  };
+  reader.onerror = () => { msg.textContent = 'Could not read that photo.'; };
+  reader.readAsDataURL(file);
+}
+
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+if (token) {
+  fetch('/api/admin/overview', { headers: auth() }).then(r => { if (r.ok) showDash(); });
 }
 </script>
 </body>

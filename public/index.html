@@ -169,8 +169,8 @@ async function load(){
       <div class="body">
         <span class="tag">${p.tag||''}</span>
         <h2>${p.name}</h2><p>${p.desc}</p>
-        <div class="price">${money(p.price)}</div>
-        <button class="add" onclick="addToCart('${p.id}',1)">ADD TO CART</button>
+        <div class="price">${money(p.price)}${p.inStock===false?' <span class="tag">OUT OF STOCK</span>':''}</div>
+        <button class="add" ${p.inStock===false?'disabled style="opacity:.45"':''} onclick="addToCart('${p.id}',1)">${p.inStock===false?'OUT OF STOCK':'ADD TO CART'}</button>
       </div>
     </div>`).join('');
 }
@@ -190,12 +190,13 @@ function showDetail(id){
   const panel=document.getElementById('detailPanel');
   panel.innerHTML=`<button class="close" onclick="closeAll()">&times;</button>
     <img src="${p.image}" alt="${p.name}"><span class="tag">${p.tag||''}</span>
-    <h2>${p.name}</h2><p>${p.desc}</p><div class="price">${money(p.price)}</div>
+    <h2>${p.name}</h2><p>${p.desc}</p><div class="price">${money(p.price)}${p.inStock===false?' — OUT OF STOCK':''}</div>
     <div class="qty"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div>
     <button class="add" style="width:100%" id="dadd">ADD TO CART</button>`;
   document.getElementById('detail').classList.add('open');
   panel.querySelector('#qm').onclick=()=>{qty=Math.max(1,qty-1);panel.querySelector('#qv').textContent=qty;};
   panel.querySelector('#qp').onclick=()=>{qty++;panel.querySelector('#qv').textContent=qty;};
+  if(p.inStock===false){const b=panel.querySelector('#dadd');b.disabled=true;b.textContent='OUT OF STOCK';b.style.opacity=.45;}
   panel.querySelector('#dadd').onclick=()=>{addToCart(id,qty);closeAll();openCart();};
 }
 function openCart(){renderCart();document.getElementById('cartOverlay').classList.add('open');}

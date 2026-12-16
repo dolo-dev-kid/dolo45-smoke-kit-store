@@ -12,7 +12,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '';
 
-app.use(express.json({ limit: '64kb' }));
+const smallJson = express.json({ limit: '64kb' });
+app.use((req, res, next) => (/\/photo$/.test(req.path) ? next() : smallJson(req, res, next)));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Catalog — real handmade product photos; prices and images editable in /admin.
@@ -50,7 +51,7 @@ let memOrders = [];
 
 async function getProducts() {
   const d = await getDb().catch(() => null);
-  if (!d) return memProducts;
+  if (!d) return memProducts.map(({ imageData, ...p }) => ({ inStock: true, ...p }));
   const col = d.collection('products');
   let docs = await col.find({}).toArray();
   if (!docs.length) {
@@ -58,7 +59,8 @@ async function getProducts() {
     docs = SEED;
   }
   const order = Object.fromEntries(SEED.map((p, i) => [p.id, i]));
-  return docs.map(({ _id, ...p }) => p).sort((a, b) => (order[a.id] ?? 99) - (order[b.id] ?? 99));
+  return docs.map(({ _id, imageData, ...p }) => ({ inStock: true, ...p }))
+    .sort((a, b) => (order[a.id] ?? 99) - (order[b.id] ?? 99));
 }
 
 async function saveProduct(id, fields) {
@@ -67,7 +69,8 @@ async function saveProduct(id, fields) {
     const p = memProducts.find((x) => x.id === id);
     if (!p) return null;
     Object.assign(p, fields);
-    return p;
+    const { imageData, ...pub } = p;
+    return pub;
   }
   await getProducts(); // ensure seeded
   await d.collection('products').updateOne({ id }, { $set: fields });
@@ -87,6 +90,63 @@ async function getOrders() {
   return d.collection('orders').find({}).sort({ createdAt: -1 }).limit(200).toArray()
     .then((docs) => docs.map(({ _id, ...o }) => o));
 }
+
+async function addProduct(product) {
+  const d = await getDb().catch(() => null);
+  if (!d) { memProducts.push(product); return product; }
+  await getProducts();
+  await d.collection('products').insertOne({ ...product });
+  return product;
+}
+
+async function deleteProduct(id) {
+  const d = await getDb().catch(() => null);
+  if (!d) {
+    const i = memProducts.findIndex((x) => x.id === id);
+    if (i < 0) return false;
+    memProducts.splice(i, 1); return true;
+  }
+  const r = await d.collection('products').deleteOne({ id });
+  return r.deletedCount > 0;
+}
+
+async function setOrderStatus(orderId, status) {
+  const d = await getDb().catch(() => null);
+  if (!d) {
+    const o = memOrders.find((x) => x.orderId === orderId);
+    if (!o) return null;
+    o.status = status; return o;
+  }
+  const r = await d.collection('orders').updateOne({ orderId }, { $set: { status } });
+  if (!r.matchedCount) return null;
+  return (await getOrders()).find((o) => o.orderId === orderId);
+}
+
+async function deleteOrder(orderId) {
+  const d = await getDb().catch(() => null);
+  if (!d) {
+    const i = memOrders.findIndex((x) => x.orderId === orderId);
+    if (i < 0) return false;
+    memOrders.splice(i, 1); return true;
+  }
+  const r = await d.collection('orders').deleteOne({ orderId });
+  return r.deletedCount > 0;
+}
+
+async function getProductPhoto(id) {
+  const d = await getDb().catch(() => null);
+  if (!d) return memProducts.find((x) => x.id === id)?.imageData || null;
+  const doc = await d.collection('products').findOne({ id }, { projection: { imageData: 1 } });
+  return doc?.imageData || null;
+}
+
+// Uploaded product photos (base64 JPEG stored on the product doc).
+app.get('/img/product/:id.jpg', async (req, res) => {
+  const b64 = await getProductPhoto(req.params.id).catch(() => null);
+  if (!b64) return res.status(404).end();
+  res.set('Content-Type', 'image/jpeg').set('Cache-Control', 'public, max-age=3600')
+    .send(Buffer.from(b64, 'base64'));
+});
 
 // --- admin auth ---
 const sessions = new Set();
@@ -121,6 +181,7 @@ app.post('/api/orders', async (req, res) => {
     const p = products.find((x) => x.id === it.id);
     const qty = Math.max(1, Math.min(99, parseInt(it.qty, 10) || 1));
     if (!p) return res.status(400).json({ error: `unknown product: ${it.id}` });
+    if (p.inStock === false) return res.status(400).json({ error: `${p.name} is out of stock` });
     lines.push({ id: p.id, name: p.name, price: p.price, qty, lineTotal: p.price * qty });
     total += p.price * qty;
   }
@@ -129,7 +190,7 @@ app.post('/api/orders', async (req, res) => {
     name: String(name).slice(0, 120), email: String(email).slice(0, 160),
     phone: String(phone || '').slice(0, 40), address: String(address || '').slice(0, 300),
     notes: String(notes || '').slice(0, 500),
-    items: lines, total, status: 'order-request', createdAt: new Date().toISOString(),
+    items: lines, total, status: 'new', createdAt: new Date().toISOString(),
   };
   try { await saveOrder(order); } catch (e) { return res.status(500).json({ error: 'could not save order' }); }
   res.json({ ok: true, orderId: order.orderId, total });
@@ -139,11 +200,88 @@ app.get('/api/admin/orders', requireAdmin, async (req, res) => {
   res.json({ orders: await getOrders() });
 });
 
+app.get('/api/admin/overview', requireAdmin, async (req, res) => {
+  const [orders, products] = await Promise.all([getOrders(), getProducts()]);
+  const norm = (o) => (o.status === 'order-request' || !o.status ? 'new' : o.status);
+  res.json({
+    totalOrders: orders.length,
+    pendingOrders: orders.filter((o) => norm(o) === 'new').length,
+    revenue: Math.round(orders.filter((o) => norm(o) !== 'cancelled')
+      .reduce((s, o) => s + (Number(o.total) || 0), 0) * 100) / 100,
+    productCount: products.length,
+    storage: process.env.MONGODB_URI ? 'mongo' : 'memory',
+  });
+});
+
+app.put('/api/admin/orders/:orderId/status', requireAdmin, async (req, res) => {
+  const status = String(req.body.status || '');
+  if (!['new', 'confirmed', 'fulfilled', 'cancelled'].includes(status)) {
+    return res.status(400).json({ error: 'invalid status' });
+  }
+  const order = await setOrderStatus(req.params.orderId, status);
+  if (!order) return res.status(404).json({ error: 'order not found' });
+  res.json({ order });
+});
+
+app.delete('/api/admin/orders/:orderId', requireAdmin, async (req, res) => {
+  if (!(await deleteOrder(req.params.orderId))) return res.status(404).json({ error: 'order not found' });
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/products', requireAdmin, async (req, res) => {
+  const name = String(req.body.name || '').trim().slice(0, 120);
+  if (typeof req.body.tag === 'string') fields.tag = req.body.tag.slice(0, 40);
+  if (typeof req.body.inStock === 'boolean') fields.inStock = req.body.inStock;
+  const price = Number(req.body.price);
+  if (!name || !Number.isFinite(price) || price < 0) {
+    return res.status(400).json({ error: 'name and a valid price are required' });
+  }
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'product';
+  const existing = await getProducts();
+  let id = base, n = 2;
+  while (existing.some((p) => p.id === id)) id = `${base}-${n++}`;
+  const product = {
+    id, name, price: Math.round(price * 100) / 100,
+    tag: String(req.body.tag || 'New').slice(0, 40),
+    desc: String(req.body.desc || '').slice(0, 500),
+    image: '/img/photo/full-kit.jpg', inStock: true,
+  };
+  await addProduct(product);
+  res.json({ product });
+});
+
+app.delete('/api/admin/products/:id', requireAdmin, async (req, res) => {
+  if (!(await deleteProduct(req.params.id))) return res.status(404).json({ error: 'product not found' });
+  res.json({ ok: true });
+});
+
+// Photo upload: JSON { dataUrl } -> resize/compress server-side -> base64 in Mongo.
+app.post('/api/admin/products/:id/photo', requireAdmin,
+  express.json({ limit: '12mb' }), async (req, res) => {
+    try {
+      const m = /^data:image\/[a-z+.-]+;base64,(.+)$/i.exec(String(req.body.dataUrl || ''));
+      if (!m) return res.status(400).json({ error: 'send an image file' });
+      const Jimp = require('jimp');
+      const img = await Jimp.read(Buffer.from(m[1], 'base64'));
+      if (img.bitmap.width > 1000 || img.bitmap.height > 1000) img.scaleToFit(1000, 1000);
+      img.quality(82);
+      const jpeg = await img.getBufferAsync(Jimp.MIME_JPEG);
+      const image = `/img/product/${req.params.id}.jpg?v=${Date.now()}`;
+      const updated = await saveProduct(req.params.id, { imageData: jpeg.toString('base64'), image });
+      if (!updated) return res.status(404).json({ error: 'product not found' });
+      res.json({ ok: true, image, bytes: jpeg.length });
+    } catch (e) {
+      res.status(400).json({ error: 'could not process that image — try a JPG or PNG photo' });
+    }
+  });
+
 app.put('/api/admin/products/:id', requireAdmin, async (req, res) => {
   const fields = {};
   if (typeof req.body.name === 'string' && req.body.name.trim()) fields.name = req.body.name.trim().slice(0, 120);
   if (typeof req.body.desc === 'string') fields.desc = req.body.desc.slice(0, 500);
   if (typeof req.body.image === 'string' && req.body.image.trim()) fields.image = req.body.image.trim().slice(0, 500);
+  if (typeof req.body.tag === 'string') fields.tag = req.body.tag.slice(0, 40);
+  if (typeof req.body.inStock === 'boolean') fields.inStock = req.body.inStock;
   const price = Number(req.body.price);
   if (Number.isFinite(price) && price >= 0) fields.price = Math.round(price * 100) / 100;
   const updated = await saveProduct(req.params.id, fields);
