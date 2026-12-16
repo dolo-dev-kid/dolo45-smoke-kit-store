@@ -23,6 +23,11 @@ const SEED = [
   { id: 'grinder', name: 'Trippe World Grinder', price: 10, tag: 'Grinder', desc: 'Handmade resin grinder with real teeth and a glitter-leaf finish. Made to order in Pittsburgh; every piece is one of one.', image: '/img/photo/grinder.jpg' },
   { id: 'tobacco-bottle', name: 'Trippe World Tobacco Bottle', price: 10, tag: 'Storage', desc: 'Handmade resin hex jar to hold your tobacco and keep it fresh. Made to order in Pittsburgh; every piece is one of one.', image: '/img/photo/tobacco-bottle.jpg' },
   { id: 'ashtray', name: 'Trippe World Ashtray', price: 15, tag: 'Ashtray', desc: 'Handmade resin leaf ashtray with deep rests and a glitter finish. Made to order in Pittsburgh — colors vary, custom colors available; every piece is one of one.', image: '/img/photo/ashtray.jpg' },
+  { id: 'll-dog-tank', name: 'Legendary Legacy Dog Tank', price: 25, tag: 'Legendary Legacy Dog Clothes', category: 'dog', sizes: ['XS','S','M','L','XL','2XL','3XL'], desc: 'Legendary Legacy dog tank top. Sizes XS-3XL. Made to order — fulfilled by Gelato. Put your dog size in the order notes if unsure.', image: '/img/ll-dog.svg' },
+  { id: 'll-dog-tshirt', name: 'Legendary Legacy Dog T-Shirt', price: 25, tag: 'Legendary Legacy Dog Clothes', category: 'dog', sizes: ['XS','S','M','L','XL','2XL','3XL'], desc: 'Legendary Legacy dog t-shirt. Sizes XS-3XL. Made to order — fulfilled by Gelato.', image: '/img/ll-dog.svg' },
+  { id: 'll-dog-hoodie', name: 'Legendary Legacy Dog Hoodie', price: 40, tag: 'Legendary Legacy Dog Clothes', category: 'dog', sizes: ['XS','S','M','L','XL','2XL','3XL'], desc: 'Legendary Legacy dog hoodie — match your dog. Sizes XS-3XL. Made to order — fulfilled by Gelato.', image: '/img/ll-dog.svg' },
+  { id: 'll-dog-fleece-hoodie', name: 'Legendary Legacy Dog Fleece Hoodie', price: 50, tag: 'Legendary Legacy Dog Clothes', category: 'dog', sizes: ['XS','S','M','L','XL','2XL','3XL'], desc: 'Legendary Legacy fleece hooded sweatshirt for dogs. Sizes XS-3XL. Made to order — fulfilled by Gelato.', image: '/img/ll-dog.svg' },
+  { id: 'll-dog-parka', name: 'Legendary Legacy Dog Parka', price: 60, tag: 'Legendary Legacy Dog Clothes', category: 'dog', sizes: ['XS','S','M','L','XL','2XL','3XL'], desc: 'Legendary Legacy dog parka jacket for cold Pittsburgh days. Sizes XS-3XL. Made to order — fulfilled by Gelato.', image: '/img/ll-dog.svg' },
   { id: 'full-kit', name: 'The Full Trippe World Kit', price: 50, tag: 'Full Kit — Best Value', desc: 'The whole handmade resin kit: rolling tray, grinder, tobacco bottle and leaf ashtray together. Made to order in Pittsburgh. Save $10 vs buying separately.', image: '/img/photo/full-kit.jpg', bundle: true },
 ];
 
@@ -58,6 +63,10 @@ async function getProducts() {
   if (!docs.length) {
     await col.insertMany(SEED.map((p) => ({ ...p })));
     docs = SEED;
+  } else {
+    const have = new Set(docs.map((p) => p.id));
+    const missing = SEED.filter((p) => !have.has(p.id));
+    if (missing.length) { await col.insertMany(missing.map((p) => ({ ...p }))); docs = docs.concat(missing); }
   }
   const order = Object.fromEntries(SEED.map((p, i) => [p.id, i]));
   return docs.map(({ _id, imageData, ...p }) => ({ inStock: true, ...p }))
@@ -220,7 +229,7 @@ app.post('/api/orders', async (req, res) => {
     const qty = Math.max(1, Math.min(99, parseInt(it.qty, 10) || 1));
     if (!p) return res.status(400).json({ error: `unknown product: ${it.id}` });
     if (p.inStock === false) return res.status(400).json({ error: `${p.name} is out of stock` });
-    lines.push({ id: p.id, name: p.name, price: p.price, qty, lineTotal: p.price * qty });
+    const size = p.sizes && p.sizes.includes(it.size) ? it.size : (p.sizes ? 'M' : undefined); lines.push({ id: p.id, name: size ? p.name + ' (Size ' + size + ')' : p.name, size, price: p.price, qty, lineTotal: p.price * qty });
     total += p.price * qty;
   }
   const order = {
