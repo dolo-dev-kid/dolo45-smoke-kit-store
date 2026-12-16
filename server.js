@@ -332,6 +332,16 @@ app.put('/api/admin/products/:id', requireAdmin, async (req, res) => {
   res.json({ product: updated });
 });
 
+app.post('/api/bookings', async (req, res) => {
+  const { name, email, phone, address, notes, package: pkg } = req.body || {};
+  const PACKAGES = { 'car-wash': ['Blessed Touch - Regular Car Wash', 100], 'car-full': ['Blessed Touch - Car Full In-and-Out', 175], 'suv-wash': ['Blessed Touch - SUV Regular Wash', 150], 'suv-full': ['Blessed Touch - SUV Full In-and-Out', 250] };
+  if (!name || !email || !PACKAGES[pkg]) return res.status(400).json({ error: 'name, email and package are required' });
+  const [pname, price] = PACKAGES[pkg];
+  const order = { orderId: 'BT-' + crypto.randomBytes(3).toString('hex').toUpperCase(), name: String(name).slice(0,120), email: String(email).slice(0,160), phone: String(phone||'').slice(0,40), address: String(address||'').slice(0,300), notes: ('BOOKING REQUEST ' + String(notes||'')).slice(0,500), items: [{ id: pkg, name: pname, price, qty: 1, lineTotal: price }], total: price, status: 'new', createdAt: new Date().toISOString() };
+  try { await saveOrder(order); } catch(e){ return res.status(500).json({ error: 'could not save booking' }); }
+  res.json({ ok: true, orderId: order.orderId, total: price });
+});
+app.get('/blessed-touch', (req, res) => res.sendFile(path.join(__dirname, 'public', 'blessed-touch.html')));
 app.get('/health', (req, res) => res.json({ ok: true, service: 'dolo45-smoke-kit-store' }));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
