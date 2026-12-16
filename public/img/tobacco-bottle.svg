@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<rect width="800" height="600" fill="#14110a"/>
+<circle cx="400" cy="300" r="215" fill="none" stroke="#c9a227" stroke-width="3" opacity="0.55"/>
+<circle cx="400" cy="300" r="195" fill="none" stroke="#c9a227" stroke-width="1" opacity="0.35"/>
+<path d="M350 160 h100 v50 h-100 z M330 210 h140 v260 h-140 z" fill="none" stroke="#e6c65c" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="400" y="90" text-anchor="middle" font-family="Georgia,serif" font-size="30" letter-spacing="6" fill="#c9a227">LEGENDARY LEGACY</text>
+<text x="400" y="535" text-anchor="middle" font-family="Georgia,serif" font-size="34" letter-spacing="4" fill="#f3e5b8">TOBACCO BOTTLE</text>
+<text x="400" y="568" text-anchor="middle" font-family="Arial" font-size="15" letter-spacing="3" fill="#8a7a4a">PHOTO COMING SOON</text>
+</svg>
