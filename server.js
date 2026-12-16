@@ -149,7 +149,10 @@ app.get('/img/product/:id.jpg', async (req, res) => {
 });
 
 // --- payment links (editable in admin; Chime tag + crypto links Wesley adds) ---
-const DEFAULT_PAYMENT_LINKS = [{ label: 'Pay with Chime', value: '$NHOLIFE' }];
+const DEFAULT_PAYMENT_LINKS = [
+  { label: 'Pay with Chime', value: '$NHOLIFE' },
+  { label: 'Pay with Venmo', value: 'https://venmo.com/u/Wesley-Robinson-110' },
+];
 let memPaymentLinks = DEFAULT_PAYMENT_LINKS.map((l) => ({ ...l }));
 
 async function getPaymentLinks() {
