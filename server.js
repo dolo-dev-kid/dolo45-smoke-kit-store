@@ -148,6 +148,35 @@ app.get('/img/product/:id.jpg', async (req, res) => {
     .send(Buffer.from(b64, 'base64'));
 });
 
+// --- payment links (editable in admin; Chime tag + crypto links Wesley adds) ---
+const DEFAULT_PAYMENT_LINKS = [{ label: 'Pay with Chime', value: '$NHOLIFE' }];
+let memPaymentLinks = DEFAULT_PAYMENT_LINKS.map((l) => ({ ...l }));
+
+async function getPaymentLinks() {
+  const d = await getDb().catch(() => null);
+  if (!d) return memPaymentLinks;
+  const doc = await d.collection('settings').findOne({ _id: 'paymentLinks' });
+  if (!doc || !Array.isArray(doc.links)) {
+    await d.collection('settings').updateOne(
+      { _id: 'paymentLinks' }, { $set: { links: DEFAULT_PAYMENT_LINKS } }, { upsert: true });
+    return DEFAULT_PAYMENT_LINKS;
+  }
+  return doc.links;
+}
+
+async function savePaymentLinks(links) {
+  const d = await getDb().catch(() => null);
+  if (!d) { memPaymentLinks = links; return links; }
+  await d.collection('settings').updateOne(
+    { _id: 'paymentLinks' }, { $set: { links } }, { upsert: true });
+  return links;
+}
+
+app.get('/api/payment-links', async (req, res) => {
+  try { res.json({ links: await getPaymentLinks() }); }
+  catch (e) { res.json({ links: DEFAULT_PAYMENT_LINKS }); }
+});
+
 // --- admin auth ---
 const sessions = new Set();
 function requireAdmin(req, res, next) {
@@ -198,6 +227,17 @@ app.post('/api/orders', async (req, res) => {
 
 app.get('/api/admin/orders', requireAdmin, async (req, res) => {
   res.json({ orders: await getOrders() });
+});
+
+app.put('/api/admin/payment-links', requireAdmin, async (req, res) => {
+  if (!Array.isArray(req.body.links)) return res.status(400).json({ error: 'links list required' });
+  const links = req.body.links.slice(0, 20)
+    .map((l) => ({
+      label: String(l.label || '').trim().slice(0, 60),
+      value: String(l.value || '').trim().slice(0, 300),
+    }))
+    .filter((l) => l.label && l.value);
+  res.json({ links: await savePaymentLinks(links) });
 });
 
 app.get('/api/admin/overview', requireAdmin, async (req, res) => {

@@ -140,6 +140,7 @@
   <h2>Your Cart</h2>
   <div id="cartLines"></div>
   <div class="total"><span>Total</span><span id="cartTotal">$0</span></div>
+  <div id="payLinks" style="margin:12px 0"></div>
   <div class="msg" id="orderMsg"></div>
   <form id="checkout">
     <input name="name" placeholder="Full name *" required>
@@ -211,10 +212,24 @@ document.getElementById('checkout').addEventListener('submit',async e=>{
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({name:fd.get('name'),email:fd.get('email'),phone:fd.get('phone'),address:fd.get('address'),notes:fd.get('notes'),items})});
   const d=await r.json();
-  if(r.ok){msg.className='msg ok';msg.textContent=`Order request received — order ${d.orderId}, total ${money(d.total)}. Dolo45 will reply to confirm payment and delivery.`;cart={};renderCart();e.target.reset();}
+  if(r.ok){msg.className='msg ok';msg.textContent=`Order request received — order ${d.orderId}, total ${money(d.total)}. Pay with one of the payment options above (put your order number in the note) — Dolo45 will reply to confirm delivery.`;cart={};renderCart();e.target.reset();}
   else{msg.className='msg err';msg.textContent=d.error||'Something went wrong. Try again.';}
 });
-load();renderCart();
+async function loadPayLinks(){
+  try{
+    const d=await (await fetch('/api/payment-links')).json();
+    if(!d.links||!d.links.length)return;
+    document.getElementById('payLinks').innerHTML=
+      '<p class="note" style="margin:0 0 6px"><b>How to pay:</b> send your total with your order number in the note.</p>'+
+      d.links.map(l=>{
+        const isUrl=/^https?:\/\//i.test(l.value);
+        const val=isUrl?`<a href="${l.value}" target="_blank" rel="noopener" style="color:#e6c65c">${l.value}</a>`
+          :`<b style="color:#e6c65c">${l.value}</b>`;
+        return `<div class="line"><span>${l.label}</span><span>${val}</span></div>`;
+      }).join('');
+  }catch(e){}
+}
+load();renderCart();loadPayLinks();
 </script>
 </body>
 </html>

@@ -61,6 +61,15 @@
   <p class="muted">Edit, swap photos from your phone, mark out of stock — the store updates right away.</p>
   <div id="products"></div>
 
+  <h2>Payment links</h2>
+  <p class="muted">Shown at checkout — Chime tag, Cash App, crypto links, whatever you add. Label + tag or link.</p>
+  <div id="payLinks"></div>
+  <div class="btnrow">
+    <button class="ghost" onclick="addPayRow()">+ ADD PAYMENT OPTION</button>
+    <button onclick="savePayLinks()">SAVE PAYMENT LINKS</button>
+    <span class="muted" id="payMsg"></span>
+  </div>
+
   <h2>Add a product</h2>
   <div class="card">
     <div class="row">
@@ -92,7 +101,7 @@ async function login() {
 }
 function showDash() {
   $('login').style.display = 'none'; $('dash').style.display = 'block';
-  loadOverview(); loadOrders(); loadProducts();
+  loadOverview(); loadOrders(); loadProducts(); loadPayLinks();
 }
 async function guard(r) {
   if (r.status === 401) { sessionStorage.removeItem('twToken'); location.reload(); return false; }
@@ -222,6 +231,28 @@ function uploadPhoto(id, input) {
   };
   reader.onerror = () => { msg.textContent = 'Could not read that photo.'; };
   reader.readAsDataURL(file);
+}
+
+function payRow(l) {
+  return `<div class="card payrow"><div class="row">
+    <div><label>LABEL</label><input data-pl="label" value="${esc(l.label)}" placeholder="Pay with Chime"></div>
+    <div><label>TAG OR LINK</label><input data-pl="value" value="${esc(l.value)}" placeholder="$NHOLIFE or https://…"></div>
+  </div><div><button class="danger" onclick="this.closest('.payrow').remove()">REMOVE</button></div></div>`;
+}
+async function loadPayLinks() {
+  const d = await (await fetch('/api/payment-links')).json();
+  $('payLinks').innerHTML = (d.links || []).map(payRow).join('');
+}
+function addPayRow() { $('payLinks').insertAdjacentHTML('beforeend', payRow({ label: '', value: '' })); }
+async function savePayLinks() {
+  const links = [...document.querySelectorAll('.payrow')].map(row => ({
+    label: row.querySelector('[data-pl=label]').value,
+    value: row.querySelector('[data-pl=value]').value,
+  })).filter(l => l.label.trim() && l.value.trim());
+  const r = await fetch('/api/admin/payment-links',
+    { method: 'PUT', headers: auth(), body: JSON.stringify({ links }) });
+  $('payMsg').textContent = r.ok ? 'Saved — live at checkout.' : 'Save failed.';
+  if (r.ok) loadPayLinks();
 }
 
 $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
