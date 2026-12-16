@@ -20,7 +20,7 @@ const SEED = [
   { id: 'rolling-tray', name: 'Trippe World Rolling Tray', price: 25, tag: 'Tray', desc: 'Handmade resin rolling tray, poured and finished by hand — "I\'m a little high maintenance." Made to order in Pittsburgh; every piece is one of one.', image: '/img/photo/rolling-tray.jpg' },
   { id: 'grinder', name: 'Trippe World Grinder', price: 10, tag: 'Grinder', desc: 'Handmade resin grinder with real teeth and a glitter-leaf finish. Made to order in Pittsburgh; every piece is one of one.', image: '/img/photo/grinder.jpg' },
   { id: 'tobacco-bottle', name: 'Trippe World Tobacco Bottle', price: 10, tag: 'Storage', desc: 'Handmade resin hex jar to hold your tobacco and keep it fresh. Made to order in Pittsburgh; every piece is one of one.', image: '/img/photo/tobacco-bottle.jpg' },
-  { id: 'ashtray', name: 'Trippe World Ashtray', price: 15, tag: 'Ashtray', desc: 'Handmade resin leaf ashtray with deep rests and a glitter-leaf finish. Made to order in Pittsburgh; every piece is one of one.', image: '/img/photo/ashtray.jpg' },
+  { id: 'ashtray', name: 'Trippe World Ashtray', price: 15, tag: 'Ashtray', desc: 'Handmade resin leaf ashtray with deep rests and a glitter finish. Made to order in Pittsburgh — colors vary, custom colors available; every piece is one of one.', image: '/img/photo/ashtray.jpg' },
   { id: 'full-kit', name: 'The Full Trippe World Kit', price: 50, tag: 'Full Kit — Best Value', desc: 'The whole handmade resin kit: rolling tray, grinder, tobacco bottle and leaf ashtray together. Made to order in Pittsburgh. Save $10 vs buying separately.', image: '/img/photo/full-kit.jpg', bundle: true },
 ];
 
