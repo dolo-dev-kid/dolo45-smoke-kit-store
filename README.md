@@ -1,4 +1,4 @@
-# Legendary Legacy Smoke Kit Store — Dolo45
+# Trippe World — Smoke Kit Store by Dolo45
 
 Rolling trays, grinders, tobacco bottles and ashtrays — the full kit or individual pieces. 21+ only.
 

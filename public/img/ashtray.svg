@@ -3,7 +3,7 @@
 <circle cx="400" cy="300" r="215" fill="none" stroke="#c9a227" stroke-width="3" opacity="0.55"/>
 <circle cx="400" cy="300" r="195" fill="none" stroke="#c9a227" stroke-width="1" opacity="0.35"/>
 <path d="M200 340 h400 l-50 110 h-300 z M330 340 a70 40 0 0 1 140 0" fill="none" stroke="#e6c65c" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="400" y="90" text-anchor="middle" font-family="Georgia,serif" font-size="30" letter-spacing="6" fill="#c9a227">LEGENDARY LEGACY</text>
+<text x="400" y="90" text-anchor="middle" font-family="Georgia,serif" font-size="30" letter-spacing="6" fill="#c9a227">TRIPPE WORLD</text>
 <text x="400" y="535" text-anchor="middle" font-family="Georgia,serif" font-size="34" letter-spacing="4" fill="#f3e5b8">ASHTRAY</text>
 <text x="400" y="568" text-anchor="middle" font-family="Arial" font-size="15" letter-spacing="3" fill="#8a7a4a">PHOTO COMING SOON</text>
 </svg>

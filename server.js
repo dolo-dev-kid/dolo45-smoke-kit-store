@@ -1,4 +1,4 @@
-// Legendary Legacy Smoke Kit Store — Dolo45.
+// Trippe World — smoke kit store by Dolo45 (Legendary Legacy).
 // Rolling trays, grinders, tobacco bottles, ashtrays — full kit or individual.
 // Products + orders in MongoDB (dolo45_smoke_kit) when MONGODB_URI is set;
 // in-memory seed fallback otherwise so the storefront always loads.
@@ -17,11 +17,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Placeholder catalog — prices and images editable in /admin.
 const SEED = [
-  { id: 'rolling-tray', name: 'Legendary Legacy Rolling Tray', price: 25, tag: 'Tray', desc: 'Smooth rolling surface, raised edges, Legendary Legacy medallion. Keeps everything in one spot.', image: '/img/rolling-tray.svg' },
-  { id: 'grinder', name: 'Legendary Legacy Grinder', price: 10, tag: 'Grinder', desc: 'Heavy-duty multi-piece grinder with a clean, even grind every time.', image: '/img/grinder.svg' },
-  { id: 'tobacco-bottle', name: 'Legendary Legacy Tobacco Bottle', price: 10, tag: 'Storage', desc: 'Pocket-size sealed bottle to hold your tobacco and keep it fresh.', image: '/img/tobacco-bottle.svg' },
-  { id: 'ashtray', name: 'Legendary Legacy Ashtray', price: 15, tag: 'Ashtray', desc: 'Solid ashtray with deep rests. Built heavy, built to last.', image: '/img/ashtray.svg' },
-  { id: 'full-kit', name: 'The Full Legendary Legacy Kit', price: 50, tag: 'Full Kit — Best Value', desc: 'The whole kit: rolling tray, grinder, tobacco bottle and ashtray together. Save $10 vs buying separately.', image: '/img/full-kit.svg', bundle: true },
+  { id: 'rolling-tray', name: 'Trippe World Rolling Tray', price: 25, tag: 'Tray', desc: 'Smooth rolling surface, raised edges, Trippe World medallion. Keeps everything in one spot.', image: '/img/rolling-tray.svg' },
+  { id: 'grinder', name: 'Trippe World Grinder', price: 10, tag: 'Grinder', desc: 'Heavy-duty multi-piece grinder with a clean, even grind every time.', image: '/img/grinder.svg' },
+  { id: 'tobacco-bottle', name: 'Trippe World Tobacco Bottle', price: 10, tag: 'Storage', desc: 'Pocket-size sealed bottle to hold your tobacco and keep it fresh.', image: '/img/tobacco-bottle.svg' },
+  { id: 'ashtray', name: 'Trippe World Ashtray', price: 15, tag: 'Ashtray', desc: 'Solid ashtray with deep rests. Built heavy, built to last.', image: '/img/ashtray.svg' },
+  { id: 'full-kit', name: 'The Full Trippe World Kit', price: 50, tag: 'Full Kit — Best Value', desc: 'The whole kit: rolling tray, grinder, tobacco bottle and ashtray together. Save $10 vs buying separately.', image: '/img/full-kit.svg', bundle: true },
 ];
 
 // --- storage: Mongo when configured, memory otherwise ---
