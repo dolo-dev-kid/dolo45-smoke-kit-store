@@ -48,7 +48,7 @@ const SEED = [
   { id: 'trippe-work-boots', name: 'Trippe Brand Work Boots', price: 125, tag: 'Trippe Brand Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand rugged work-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/photo/rno-boots.jpg' },
   { id: 'trippe-classic-boots', name: 'Trippe Brand Classic Boots', price: 125, tag: 'Trippe Brand Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand classic boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/photo/rno-boots.jpg' },
   { id: 'trippe-duck-boots', name: 'Trippe Brand Duck Boots', price: 125, tag: 'Trippe Brand Boots', category: 'shoes', sizes: ['5','6','7','8','9','10','11','12','13','14'], desc: 'Trippe Brand waterproof duck-boot style — Legendary Legacy family, our logos only. US sizes 5-14. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/photo/rno-boots.jpg' },
-  { id: 'rno-varsity-jacket', name: 'RNO Varsity Jacket', price: 0, comingSoon: true, customizeLastName: true, tag: 'R.N.O Varsity', category: 'varsity', sizes: ['XS','S','M','L','XL','2XL','3XL'], desc: 'Gray body, red sleeves, round black and red RNO logo. Customize it — put your last name above the RNO logo. Price coming soon; place an order request and Dolo45 will confirm price and delivery.', image: '/img/photo/rno-varsity.jpg' },
+  { id: 'rno-varsity-jacket', name: 'RNO Varsity Jacket', price: 161.42, customizeLastName: true, tag: 'R.N.O Varsity', category: 'varsity', sizes: ['XS','S','M','L','XL','2XL','3XL'], desc: 'Red/white satin varsity jacket, round RNO logo with EST. 2026 and Legendary Legacy logo. Customize it — put your last name above the RNO logo. Order through the cart, pay Chime/Venmo/OnePay with your order number in the note.', image: '/img/photo/rno-varsity.jpg' },
   { id: 'll-snapback', name: 'LL Snapback', price: 35, tag: 'Legendary Legacy Hats', category: 'hats', sizes: ['One Size (adjustable)'], colors: ['Black', 'White', 'Gray', 'Gold'], desc: 'LL snapback — our brand logo only. Pick size and color. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/photo/hats.jpg' },
   { id: 'll-fitted', name: 'LL Fitted Hat', price: 40, tag: 'Legendary Legacy Hats', category: 'hats', sizes: ['7', '7 1/4', '7 3/8', '7 1/2', '7 5/8', '7 3/4', '8'], colors: ['Black', 'White', 'Gray', 'Gold'], desc: 'LL fitted hat — our brand logo only. Pick size and color. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/photo/hats.jpg' },
   { id: 'll-dad-hat', name: 'LL Dad Hat', price: 35, tag: 'Legendary Legacy Hats', category: 'hats', sizes: ['One Size (adjustable)'], colors: ['Black', 'White', 'Gray', 'Gold'], desc: 'LL dad hat — our brand logo only. Pick size and color. Order request through cart, pay Chime/Venmo/OnePay with order number in note. Fulfillment manual until created with print partner.', image: '/img/photo/hats.jpg' },
@@ -111,9 +111,15 @@ async function getProducts() {
   }
   const order = Object.fromEntries(SEED.map((p, i) => [p.id, i]));
   const seedImage = Object.fromEntries(SEED.map((p) => [p.id, p.image]));
-  return docs.map(({ _id, imageData, ...p }) => ({ inStock: true, ...p,
+  const seedById = Object.fromEntries(SEED.map((p) => [p.id, p]));
+  return docs.map(({ _id, imageData, ...p }) => {
+    // Migrate the RNO varsity from its old Coming Soon / $0 Mongo doc to the priced red/white listing.
+    const varsityFix = (p.id === 'rno-varsity-jacket' && (p.comingSoon || !p.price))
+      ? { price: seedById[p.id].price, desc: seedById[p.id].desc, comingSoon: false } : {};
+    return { inStock: true, ...p, ...varsityFix,
     // Replace old .svg placeholder images on existing Mongo docs with real merch photos.
-    image: (p.image && p.image.endsWith('.svg') && seedImage[p.id]) ? seedImage[p.id] : p.image }))
+    image: (p.image && p.image.endsWith('.svg') && seedImage[p.id]) ? seedImage[p.id] : p.image };
+  })
     .sort((a, b) => (order[a.id] ?? 99) - (order[b.id] ?? 99));
 }
 
