@@ -12,16 +12,29 @@ a.btn,button{display:inline-block;background:#7c3aed;color:#fff;padding:12px 20p
 iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #3b2a5a;background:#0f0c16;color:#fff;box-sizing:border-box}
 .track{font-size:20px;padding:8px 0;border-bottom:1px solid #2a2140}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.shopcard{background:#17131f;border:1px solid #3b2a5a;border-radius:14px;padding:14px}.shopcard img{width:100%;border-radius:10px}.price{font-size:26px;font-weight:bold;color:#e9d5ff}.pay{font-size:19px;line-height:1.7}
 footer{text-align:center;color:#9b8fb8;padding:30px}
 </style></head><body>
 <header><h1 id="artist">Sicco Vae</h1><p class="tag" id="tagline"></p><p id="bio"></p>
-<a class="btn" href="#booking">Book Sicco Vae</a><a class="btn" id="igBtn" target="_blank" rel="noopener">Instagram</a></header>
+<a class="btn" href="#booking">Book Sicco Vae</a><a class="btn" href="#shop">Shop Trippe Brand</a><a class="btn" href="https://dolo45-smoke-kit-store.onrender.com/#trippe-brand" target="_blank" rel="noopener">Trippe World Merch Store</a><a class="btn" id="igBtn" target="_blank" rel="noopener">Instagram</a></header>
 
 <section><h2>Watch / Stream</h2><div class="card"><h3 id="ytTitle"></h3><iframe id="yt" allowfullscreen title="Sicco Vae video"></iframe><div id="streamLinks"></div></div></section>
 <section><h2>Tracks</h2><div class="card" id="tracks"></div></section>
 <section><h2>Live Stream</h2><div class="card"><h3 id="liveTitle"></h3><p id="liveNote"></p><div id="liveBtn"></div></div></section>
 <section><h2>Events</h2><div id="events"><div class="card">No events posted yet — check back and follow on Instagram.</div></div></section>
 <section><h2>Downloads & Promo</h2><div id="downloads"><div class="card">Download and promo links coming soon.</div></div></section>
+
+<section id="shop"><h2>Shop — Trippe Brand x Sicco Vae</h2>
+<p>Synced with the Trippe World merch store. "Lick Me Till Ice Cream" all-over pieces — order through the hub so your size and order number are saved.</p>
+<div class="shopgrid">
+<div class="shopcard"><img src="https://dolo45-smoke-kit-store.onrender.com/img/photo/trippe-lick-me-ice-cream.jpg" alt="Lick Me Till Ice Cream design"><h3>Trippe Brand "Lick Me Till Ice Cream" Hoodie</h3><div class="price">$40</div><p>Sizes XS-3XL</p><a class="btn" href="https://dolo45-smoke-kit-store.onrender.com/#trippe-brand" target="_blank" rel="noopener">Order on Trippe World</a></div>
+<div class="shopcard"><img src="https://dolo45-smoke-kit-store.onrender.com/img/photo/trippe-lick-me-ice-cream.jpg" alt="Lick Me Till Ice Cream design"><h3>Trippe Brand "Lick Me Till Ice Cream" Bomber Jacket</h3><div class="price">$60</div><p>Sizes XS-3XL</p><a class="btn" href="https://dolo45-smoke-kit-store.onrender.com/#trippe-brand" target="_blank" rel="noopener">Order on Trippe World</a></div>
+<div class="shopcard"><img src="https://dolo45-smoke-kit-store.onrender.com/img/photo/trippe-lick-me-ice-cream.jpg" alt="Lick Me Till Ice Cream design"><h3>Trippe Brand "Lick Me Till Ice Cream" Varsity Jacket</h3><div class="price">$161.42</div><p>Sizes XS-3XL</p><a class="btn" href="https://dolo45-smoke-kit-store.onrender.com/#trippe-brand" target="_blank" rel="noopener">Order on Trippe World</a></div>
+</div>
+<div class="card"><h3>Payment — confirm before you pay</h3>
+<p><b>ORDER REQUEST — do not pay until we confirm yours can be made.</b> Send the order request through the Trippe World cart first, wait for confirmation, then pay with your order number in the payment note:</p>
+<p class="pay">Chime: <b>$NHOLIFE</b><br>Venmo: <b>@Wesley-Robinson-110</b><br>OnePay: <b>@thetrippebrand</b></p>
+<a class="btn" href="https://dolo45-smoke-kit-store.onrender.com" target="_blank" rel="noopener">Open Trippe World / Legendary Legacy Hub</a></div></section>
 
 <section id="booking"><h2>Booking</h2><div class="card">
 <form id="bookForm">
@@ -33,7 +46,7 @@ footer{text-align:center;color:#9b8fb8;padding:30px}
 <textarea name="message" rows="4" placeholder="Tell us about the event"></textarea>
 <button type="submit">Send Booking Request</button><p id="bookMsg"></p>
 </form></div></section>
-<footer>Sicco Vae • Booking • Streaming • Live</footer>
+<footer>Sicco Vae • Booking • Streaming • Live<br><a href="https://dolo45-smoke-kit-store.onrender.com/#trippe-brand" target="_blank" rel="noopener" style="color:#d8b4fe">Trippe World Merch Store</a></footer>
 <script>
 fetch('/api/content').then(r=>r.json()).then(c=>{
  artist.textContent=c.artist;tagline.textContent=c.tagline;bio.textContent=c.bio;

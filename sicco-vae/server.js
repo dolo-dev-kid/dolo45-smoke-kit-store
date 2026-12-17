@@ -26,7 +26,15 @@ const DEFAULT_CONTENT = {
   liveStream: { title: 'Live Stream', note: 'Sicco goes live for promo — dates drop here and on Instagram.', url: '' },
   events: [],
   downloads: [],
-  promoLinks: []
+  promoLinks: [],
+  hubUrl: 'https://dolo45-smoke-kit-store.onrender.com',
+  shopUrl: 'https://dolo45-smoke-kit-store.onrender.com/#trippe-brand',
+  shop: [
+    { name: 'Trippe Brand "Lick Me Till Ice Cream" Hoodie', price: 40, sizes: 'XS-3XL', url: 'https://dolo45-smoke-kit-store.onrender.com/#trippe-brand', image: 'https://dolo45-smoke-kit-store.onrender.com/img/photo/trippe-lick-me-ice-cream.jpg' },
+    { name: 'Trippe Brand "Lick Me Till Ice Cream" Bomber Jacket', price: 60, sizes: 'XS-3XL', url: 'https://dolo45-smoke-kit-store.onrender.com/#trippe-brand', image: 'https://dolo45-smoke-kit-store.onrender.com/img/photo/trippe-lick-me-ice-cream.jpg' },
+    { name: 'Trippe Brand "Lick Me Till Ice Cream" Varsity Jacket', price: 161.42, sizes: 'XS-3XL', url: 'https://dolo45-smoke-kit-store.onrender.com/#trippe-brand', image: 'https://dolo45-smoke-kit-store.onrender.com/img/photo/trippe-lick-me-ice-cream.jpg' }
+  ],
+  payout: { chime: '$NHOLIFE', venmo: '@Wesley-Robinson-110', onepay: '@thetrippebrand', note: 'ORDER REQUEST — do not pay until we confirm yours can be made. Pay only after confirmation, with your order number in the payment note.' }
 };
 
 let dbPromise = null;
