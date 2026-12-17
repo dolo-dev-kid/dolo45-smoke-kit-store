@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2","mongodb":"^6.0.0"},"description":"Sicco Vae — booking, streaming, live events and promo","engines":{"node":">=18"},"main":"server.js","name":"sicco-vae","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

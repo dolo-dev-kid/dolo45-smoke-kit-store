@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sicco Vae Admin</title><style>
+body{margin:0;font-family:Arial,sans-serif;background:#0b0b10;color:#f5f0ff}main{max-width:900px;margin:0 auto;padding:24px 18px}
+.card{background:#17131f;border:1px solid #3b2a5a;border-radius:14px;padding:18px;margin:14px 0}
+input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #3b2a5a;background:#0f0c16;color:#fff;box-sizing:border-box}
+button{background:#7c3aed;color:#fff;padding:12px 20px;border-radius:999px;border:0;font-weight:bold;cursor:pointer}
+textarea{min-height:320px;font-family:monospace}pre{white-space:pre-wrap}
+</style></head><body><main><h1>Sicco Vae Admin</h1>
+<div class="card" id="loginCard"><p>Enter admin code.</p><input id="code" type="password" inputmode="numeric" placeholder="Admin code"><button onclick="login()">Unlock</button><p id="msg"></p></div>
+<div id="panel" style="display:none">
+<div class="card"><h2>Booking Requests</h2><button onclick="loadBookings()">Refresh</button><pre id="bookings"></pre></div>
+<div class="card"><h2>Edit Site Content</h2><p>Streaming links, live stream, events, downloads and promo links — edit the JSON, then save.</p>
+<textarea id="content"></textarea><button onclick="saveContent()">Save Content</button><p id="saveMsg"></p></div>
+<div class="card"><h2>Change Admin Code</h2><input id="newCode" placeholder="New code"><button onclick="changeCode()">Change Code</button><p id="codeMsg"></p></div>
+</div></main><script>
+let CODE='';
+async function login(){CODE=code.value;const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':CODE},body:'{}'});
+ if(!r.ok){msg.textContent='Wrong code.';return;}loginCard.style.display='none';panel.style.display='block';
+ content.value=JSON.stringify(await (await fetch('/api/content')).json(),null,2);loadBookings();}
+async function loadBookings(){const r=await fetch('/api/admin/bookings',{headers:{'x-admin-code':CODE}});bookings.textContent=JSON.stringify(await r.json(),null,2);}
+async function saveContent(){let c;try{c=JSON.parse(content.value)}catch(e){saveMsg.textContent='JSON error: '+e.message;return;}
+ const r=await fetch('/api/admin/content',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':CODE},body:JSON.stringify({content:c})});
+ saveMsg.textContent=r.ok?'Saved.':'Save failed.';}
+async function changeCode(){const r=await fetch('/api/admin/change-code',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':CODE},body:JSON.stringify({newCode:newCode.value})});
+ codeMsg.textContent=r.ok?'Code changed. Use the new code next time.':'Failed.';if(r.ok)CODE=newCode.value;}
+</script></body></html>

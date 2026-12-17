@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sicco Vae — Booking & Streaming</title>
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0b0b10;color:#f5f0ff}
+header{padding:56px 20px 30px;text-align:center;background:radial-gradient(circle at 50% 0,#5b21b6,#0b0b10 70%)}
+h1{font-size:52px;margin:0;letter-spacing:2px;text-transform:uppercase}
+.tag{color:#d8b4fe;font-weight:bold;letter-spacing:1px}
+section{max-width:900px;margin:0 auto;padding:26px 20px}
+h2{color:#e9d5ff;text-transform:uppercase;letter-spacing:1px}
+.card{background:#17131f;border:1px solid #3b2a5a;border-radius:14px;padding:18px;margin:12px 0}
+a.btn,button{display:inline-block;background:#7c3aed;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;border:0;font-weight:bold;cursor:pointer;margin:6px 6px 6px 0}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #3b2a5a;background:#0f0c16;color:#fff;box-sizing:border-box}
+.track{font-size:20px;padding:8px 0;border-bottom:1px solid #2a2140}
+footer{text-align:center;color:#9b8fb8;padding:30px}
+</style></head><body>
+<header><h1 id="artist">Sicco Vae</h1><p class="tag" id="tagline"></p><p id="bio"></p>
+<a class="btn" href="#booking">Book Sicco Vae</a><a class="btn" id="igBtn" target="_blank" rel="noopener">Instagram</a></header>
+
+<section><h2>Watch / Stream</h2><div class="card"><h3 id="ytTitle"></h3><iframe id="yt" allowfullscreen title="Sicco Vae video"></iframe><div id="streamLinks"></div></div></section>
+<section><h2>Tracks</h2><div class="card" id="tracks"></div></section>
+<section><h2>Live Stream</h2><div class="card"><h3 id="liveTitle"></h3><p id="liveNote"></p><div id="liveBtn"></div></div></section>
+<section><h2>Events</h2><div id="events"><div class="card">No events posted yet — check back and follow on Instagram.</div></div></section>
+<section><h2>Downloads & Promo</h2><div id="downloads"><div class="card">Download and promo links coming soon.</div></div></section>
+
+<section id="booking"><h2>Booking</h2><div class="card">
+<form id="bookForm">
+<input name="name" placeholder="Your name *" required>
+<input name="email" type="email" placeholder="Email">
+<input name="phone" placeholder="Phone">
+<select name="type"><option>Booking — Show / Performance</option><option>Feature</option><option>Hosting / Appearance</option><option>Promo / Interview</option><option>Other</option></select>
+<input name="date" type="date"><input name="city" placeholder="City / Venue"><input name="budget" placeholder="Budget (optional)">
+<textarea name="message" rows="4" placeholder="Tell us about the event"></textarea>
+<button type="submit">Send Booking Request</button><p id="bookMsg"></p>
+</form></div></section>
+<footer>Sicco Vae • Booking • Streaming • Live</footer>
+<script>
+fetch('/api/content').then(r=>r.json()).then(c=>{
+ artist.textContent=c.artist;tagline.textContent=c.tagline;bio.textContent=c.bio;
+ igBtn.href=c.instagram;igBtn.textContent='Instagram '+c.instagramHandle;
+ ytTitle.textContent=c.youtubeTitle;yt.src='https://www.youtube.com/embed/'+c.youtubeVideoId;
+ streamLinks.innerHTML=(c.streamingLinks||[]).map(l=>'<a class="btn" target="_blank" rel="noopener" href="'+l.url+'">'+l.label+'</a>').join('');
+ tracks.innerHTML=(c.tracks||[]).map(t=>'<div class="track">♪ '+t+'</div>').join('');
+ liveTitle.textContent=c.liveStream.title;liveNote.textContent=c.liveStream.note;
+ if(c.liveStream.url)liveBtn.innerHTML='<a class="btn" target="_blank" rel="noopener" href="'+c.liveStream.url+'">Watch Live</a>';
+ if(c.events&&c.events.length)events.innerHTML=c.events.map(e=>'<div class="card"><b>'+e.title+'</b><br>'+(e.date||'')+' '+(e.city||'')+'<br>'+(e.note||'')+(e.url?' <a href="'+e.url+'" target="_blank" rel="noopener">Details</a>':'')+'</div>').join('');
+ const dl=[...(c.downloads||[]),...(c.promoLinks||[])];
+ if(dl.length)downloads.innerHTML=dl.map(l=>'<a class="btn" target="_blank" rel="noopener" href="'+l.url+'">'+l.label+'</a>').join('');
+});
+bookForm.onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(bookForm));
+ const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const j=await r.json();bookMsg.textContent=j.message||j.error;if(r.ok)bookForm.reset();};
+</script></body></html>
