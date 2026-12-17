@@ -122,7 +122,7 @@ async function getProducts() {
   const seedById = Object.fromEntries(SEED.map((p) => [p.id, p]));
   return docs.map(({ _id, imageData, ...p }) => {
     // Migrate the RNO varsity from its old Coming Soon / $0 Mongo doc to the priced red/white listing.
-    const varsityFix = (p.id === 'roots-revolutionary-hoodie') ? { desc: seedById[p.id].desc, image: seedById[p.id].image } : (p.id === 'nati-life-hoodie') ? { desc: seedById[p.id].desc } : (p.id === 'rno-varsity-jacket')
+    const varsityFix = (p.id === 'trippe-lick-me-ice-cream-hoodie' || p.id === 'trippe-lick-me-ice-cream-bomber') ? { price: seedById[p.id].price, desc: seedById[p.id].desc } : (p.id === 'roots-revolutionary-hoodie') ? { desc: seedById[p.id].desc, image: seedById[p.id].image } : (p.id === 'nati-life-hoodie') ? { desc: seedById[p.id].desc } : (p.id === 'rno-varsity-jacket')
       ? { price: seedById[p.id].price, desc: seedById[p.id].desc, colors: seedById[p.id].colors, comingSoon: false } : {};
     return { inStock: true, ...p, ...varsityFix,
     // Replace old .svg placeholder images on existing Mongo docs with real merch photos.
